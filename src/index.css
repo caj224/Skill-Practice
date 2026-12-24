@@ -97,6 +97,7 @@ a.button { text-decoration: none; }
 .stats b { color: var(--fg); }
 .section { font-size: 1.15rem; margin: 28px 0 10px; }
 .unit { display: block; padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: inherit; text-decoration: none; }
+.vocab { margin-top: 20px; }
 .unit .top { display: flex; justify-content: space-between; gap: 12px; }
 .unit .bar { margin: 10px 0 6px; }
 .unit small, .soon { color: var(--muted); font-size: .9rem; }

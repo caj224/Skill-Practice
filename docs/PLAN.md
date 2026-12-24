@@ -14,7 +14,7 @@
 1. **Done:** units open on passing instead of mastery
 2. **Done:** Statistics, beginner units: sampling, confidence intervals, tests and p-values, power, multiple testing
 3. **Done:** Strategy validation: out-of-sample, walk-forward, purged cross-validation, embargo
-4. Vocab-only mode from `terms.json`, both directions, seen cards only, with its own repetition
+4. **Done:** Vocab-only mode from `terms.json`, both directions, seen cards only, with its own repetition
 5. Strategy cases: a "case" type with 4 to 6 linked questions about one backtest; 5 cases
 6. Mistake patterns: misconception tags on wrong choices, most repeated ones, practice button
 7. Play cards: optional sliders on concept cards
@@ -31,6 +31,8 @@
 - Number variants are generated ahead of time and checked in code, never at run time.
 - Difficulty follows the learner: a right answer moves a concept up a level, a miss moves it down.
   New units need hard questions for every concept.
+- Vocabulary has its own answer log and review schedule and never counts toward concepts. Terms marked
+  `near` in `terms.json` mean almost the same, so they are never offered against each other.
 - Crypto (track 11) covers perps, general DEX ideas and cryptography basics (hashing,
   keys, RSA, signatures). No liquidity-provider material.
 

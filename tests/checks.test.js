@@ -16,6 +16,11 @@ describe("content validator", () => {
     expect(broken((_, q) => { q("s-return-1").stem += " Now?"; })).toMatch(/changed since it was reviewed/));
   it("catches a term used too early", () =>
     expect(broken((_, q) => { q("s-return-1").stem = "What is the Sharpe ratio?"; })).toMatch(/uses "Sharpe ratio" before/));
+  it("catches vocabulary that gives itself away or clashes", () => {
+    expect(broken((raw) => { raw.terms[0].definition = `An ${raw.terms[0].term} is one result.`; })).toMatch(/contains its own term/);
+    expect(broken((raw) => { raw.terms[0].definition = raw.terms[1].definition; })).toMatch(/same wording as/);
+    expect(broken((raw) => { raw.terms[0].near = ["nope"]; })).toMatch(/unknown near term/);
+  });
   it("catches prerequisite cycles", () =>
     expect(broken((raw) => { raw.units[0].concepts[0].prerequisites = [raw.units[0].concepts[1].id]; })).toMatch(/cycle/));
   it("catches duplicate questions", () =>

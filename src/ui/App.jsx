@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, readCard, startTest, testResult, validItem } from "../engine/practice.js";
 import { analyze, dayKey, mergeStates, readState, statusOf, unitMastered, unitOpen, unitPassed } from "../engine/progress.js";
+import { answerVocab, nextVocab, validVocab, vocabQuestion, vocabStats } from "../engine/vocab.js";
 import { content } from "./content.js";
 import Question, { Feedback } from "./Question.jsx";
 import { download, load, save } from "./store.js";
@@ -37,6 +38,7 @@ export default function App() {
     <div className="app">
       {!saved && <p className="alert">This browser isn't saving your progress. Export a backup from Settings before you close the app.</p>}
       {page === "practice" ? <Practice {...props} scope="all" />
+        : page === "vocab" ? <Vocab {...props} />
         : page === "unit" && unit && sub === "practice" ? <Practice {...props} scope={unit.id} />
         : page === "unit" && unit && sub === "test" ? <Test {...props} unit={unit} />
         : page === "unit" && unit ? <Unit {...props} unit={unit} />
@@ -71,6 +73,7 @@ function Home({ state, setState }) {
           <li><b>{all.filter((r) => r.passed).length}/{all.length}</b>passed</li>
           <li><b>{all.filter((r) => r.mastered).length}/{all.length}</b>mastered</li>
         </ul>
+        <VocabLink state={state} />
         {ready.map((t) => (
           <section key={t.id}>
             <h2 className="section">{t.title}</h2>
@@ -90,6 +93,21 @@ function Home({ state, setState }) {
       </main>
       {settings && <Settings state={state} setState={setState} onClose={() => setSettings(false)} />}
     </>
+  );
+}
+
+function VocabLink({ state }) {
+  const { total, known, due } = vocabStats(content, state);
+  return (
+    <a className="unit vocab" href="#/vocab">
+      <span className="top"><b>Vocabulary</b><small>{due ? `${due} due` : ""}</small></span>
+      {total ? (
+        <>
+          <div className="bar" aria-hidden="true"><div style={{ width: `${(100 * known) / total}%` }} /></div>
+          <small>{known} of {total} terms known</small>
+        </>
+      ) : <small>Opens once you've read a few cards</small>}
+    </a>
   );
 }
 
@@ -216,8 +234,7 @@ function Card({ concept, onNext }) {
   );
 }
 
-function Asked({ item, setState, onAnswer, onNext }) {
-  const q = content.questionById[item.id];
+function Asked({ item, q = content.questionById[item.id], setState, onAnswer, onNext }) {
   const { answered } = item;
   const button = useRef(null);
   useEffect(() => { if (answered) button.current?.focus({ preventScroll: true }); }, [answered]);
@@ -248,6 +265,34 @@ function Report({ onReport }) {
       {REASONS.map((r) => <button key={r} type="button" onClick={() => { onReport(r); setStep("sent"); }}>{r}</button>)}
       <button type="button" className="link" onClick={() => setStep("idle")}>Cancel</button>
     </div>
+  );
+}
+
+// ---------- vocabulary: its own endless practice, kept out of concept progress ----------
+function Vocab({ state, setState }) {
+  const item = validVocab(content, state.vocabItem) ? state.vocabItem : null;
+  const next = () => setState((s) => ({ ...s, vocabItem: nextVocab(content, s) }));
+  const [ready, setReady] = useState(false);
+  useEffect(() => { if (!item || item.answered) next(); setReady(true); }, []);
+
+  const key = item ? `${item.term}-${item.dir}-${state.vocab.length - (item.answered ? 1 : 0)}` : "none";
+  const top = useRef(null);
+  useEffect(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [key]);
+  const { total, known } = vocabStats(content, state);
+  return (
+    <>
+      <Top note={total ? `${known} of ${total} terms known` : "Vocabulary"} />
+      <main ref={top} tabIndex={-1} key={key}>
+        {!ready ? null : !item ? (
+          <>
+            <h1>Vocabulary</h1>
+            <p>This quizzes you on terms from cards you've already read. Read a few cards in practice first, then come back.</p>
+            <a className="button primary" href="#/practice">Go to practice</a>
+          </>
+        ) : <Asked item={{ ...item, order: item.options.map((_, i) => i) }} q={vocabQuestion(content, state, item)} setState={setState}
+          onNext={next} onAnswer={(r) => setState((s) => answerVocab(s, r))} />}
+      </main>
+    </>
   );
 }
 
@@ -323,7 +368,7 @@ function Settings({ state, setState, onClose }) {
       <h2>Reported questions</h2>
       {state.reports.length === 0 ? <p>None yet.</p> : (
         <>
-          <ul>{state.reports.map((r) => <li key={r.t}>{content.questionById[r.q]?.stem ?? r.q} <b>{r.why}</b></li>)}</ul>
+          <ul>{state.reports.map((r) => <li key={r.t}>{content.questionById[r.q]?.stem ?? r.q.replace(/^term:/, "Vocabulary: ")} <b>{r.why}</b></li>)}</ul>
           <button type="button" onClick={copyReports}>Copy reports</button>
         </>
       )}

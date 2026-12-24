@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Chart from "./Chart.jsx";
 
 const LABELS = { choice: "Pick one", "true-false": "True or false", match: "Match the pairs", bigger: "Which is bigger",
-  effect: "What happens", chart: "Read the chart", flaw: "Spot the flaw" };
+  effect: "What happens", chart: "Read the chart", flaw: "Spot the flaw",
+  meaning: "Vocabulary · What does it mean?", term: "Vocabulary · Which term is it?" };
 
 export default function Question({ q, item, answered, onAnswer }) {
   return (
@@ -80,6 +81,8 @@ function Match({ q, order, done, onAnswer }) {
   );
 }
 
+const bare = (text) => text.replace(/\.$/, "");
+
 export function Feedback({ q, answered, source, children }) {
   const right = q.choices?.[q.answer];
   const ref = useRef(null);
@@ -97,13 +100,13 @@ export function Feedback({ q, answered, source, children }) {
         </>
       ) : (
         <>
-          {!answered.ok && <p><b>Your answer, {q.choices[answered.a].text}:</b> {q.choices[answered.a].why}</p>}
-          <p>{!answered.ok && <b>Right answer, {right.text}: </b>}{right.why}</p>
+          {!answered.ok && <p><b>Your answer, {bare(q.choices[answered.a].text)}:</b> {q.choices[answered.a].why}</p>}
+          <p>{!answered.ok && <b>Right answer, {bare(right.text)}: </b>}{right.why}</p>
         </>
       )}
       <p className="remember">{q.intuition}</p>
       <div className="meta">
-        <a href={source.url} target="_blank" rel="noreferrer">Source: {source.title}</a>
+        {source && <a href={source.url} target="_blank" rel="noreferrer">Source: {source.title}</a>}
         {children}
       </div>
     </section>

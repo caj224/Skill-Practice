@@ -85,6 +85,19 @@ export function check({ tracks, units, variants = [], terms, sources, reviews })
     if (!card) err(t.id, `unknown concept ${id}`);
     else if ( !t.res.some((r) => r.test(Object.values(card).join(" ")))) err(t.id, "not on its concept's card");
   }
+  // Vocabulary mode quizzes on these directly, so each meaning must point to one term only.
+  const meanings = new Map(), termIds = new Set();
+  for (const t of terms) {
+    if (termIds.has(t.id)) err(t.id, "duplicate term id");
+    termIds.add(t.id);
+    if (!text(t.term) || !text(t.definition)) { err(t.id, "missing term or definition"); continue; }
+    for (const s of [t.term, t.definition].map((x) => x.toLowerCase())) {
+      if (meanings.has(s)) err(t.id, `same wording as ${meanings.get(s)}`);
+      meanings.set(s, t.id);
+    }
+    if (t.definition.toLowerCase().includes(t.term.toLowerCase())) err(t.id, "definition contains its own term");
+    for (const n of t.near ?? []) if (n === t.id || !terms.some((x) => x.id === n)) err(t.id, `unknown near term ${n}`);
+  }
   for (const c of concepts) checkTerms(c.id, c.id, [c.title, ...Object.values(c.card)]);
 
   const seen = new Map();

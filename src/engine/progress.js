@@ -4,13 +4,14 @@ import { CONFIG } from "../config.js";
 // log:       [{ q, c, ok, a, t, n }]  n = served as new material
 // testedOut: { unitId: time passed }, testTried: { unitId: time of the last failed try }
 // retries:   [{ c, at }]  bring concept c back once the log is `at` long
+// vocab:     the vocabulary log, kept apart (see vocab.js); vocabItem: the term on screen
 // current:   the item on screen; test: a test-out in progress
 export const emptyState = () => ({
-  v: 2, cards: {}, log: [], reports: [], testedOut: {}, testTried: {}, retries: [], current: null, test: null, theme: "auto",
+  v: 2, cards: {}, log: [], reports: [], testedOut: {}, testTried: {}, retries: [], current: null, test: null, vocab: [], vocabItem: null, theme: "auto",
 });
 
 export const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-const daysLater = (t, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); };
+export const daysLater = (t, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); };
 
 // Replays the log into one record per concept:
 // { seen, attempts, accuracy, passed, everPassed, mastered, everMastered, step, due }
@@ -88,7 +89,7 @@ export function mergeStates(a, b) {
     for (const [id, t] of Object.entries(y)) out[id] = id in out ? f(t, out[id]) : t;
     return out;
   };
-  return { ...a, log: union(a.log, b.log), reports: union(a.reports, b.reports), retries: [],
+  return { ...a, log: union(a.log, b.log), vocab: union(a.vocab, b.vocab), reports: union(a.reports, b.reports), retries: [],
     cards: pick(a.cards, b.cards, Math.min), testedOut: pick(a.testedOut, b.testedOut, Math.min),
     testTried: pick(a.testTried, b.testTried, Math.max) };
 }
@@ -103,6 +104,8 @@ export function readState(data) {
     ...emptyState(),
     cards: times(data.cards), testedOut: times(data.testedOut), testTried: times(data.testTried),
     log: data.log.filter((e) => okEntry(e) && typeof e.c === "string" && typeof e.ok === "boolean"),
+    vocab: Array.isArray(data.vocab) ? data.vocab.filter((e) => okEntry(e) && typeof e.d === "string" && typeof e.ok === "boolean") : [],
+    vocabItem: data.vocabItem && typeof data.vocabItem === "object" ? data.vocabItem : null,
     reports: Array.isArray(data.reports) ? data.reports.filter(okEntry) : [],
     retries: Array.isArray(data.retries) ? data.retries.filter((r) => r && typeof r.c === "string" && Number.isFinite(r.at)) : [],
     current: data.current && typeof data.current === "object" ? data.current : null,
