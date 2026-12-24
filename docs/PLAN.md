@@ -71,4 +71,22 @@ Never present chart patterns as proven signals.
 - Win rate without payoff size; a pattern with no baseline to compare to
 - Position size from maximum loss and stop distance; stops can slip
 
+**From Amy Khaldoun, ["The Only Way to Become a Good Quant"](https://akhaldoun.substack.com/p/the-only-way-to-become-a-good-quant).**
+Topics only: write original questions and verify answers elsewhere. Some of its figures are loose,
+such as how many years it takes to pin down a Sharpe ratio.
+- Strategy evaluation, reading a result: compare with a matched random benchmark, error bars on the
+  Sharpe ratio, effective sample size, counting trials and the deflated Sharpe ratio, dropping the
+  best days, factor exposure, cost sensitivity, splitting by market regime, capacity
+- Strategy cases: write the hypothesis before the test, try to break your own result, decide when
+  to kill an idea; momentum with costs, pairs trading, and crypto funding carry as case ideas
+- Probability and trading intuition: quick order-of-magnitude estimates, forecasting with
+  probabilities and scoring them later, asking who is forced to trade and why
+- Volatility: fat tails against the normal distribution, the implied volatility smile
+- Regression and time series: cointegration
+- Linear algebra: mean-variance portfolios, shrinkage, equal weight as a hard benchmark to beat
+- Simulation: many random strategies as a baseline, control variates
+- Trading: order books, slippage growing with order size, volume and dollar bars
+- Crypto: perp funding and liquidations
+- Outside the app, since they need code: its project list, Python and SQL, building a backtester
+
 Don't add the source PDFs to the repo.
