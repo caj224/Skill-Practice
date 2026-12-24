@@ -1658,5 +1658,125 @@
   "status": "verified",
   "hash": "108a8fe37918",
   "on": "2026-12-24"
+ },
+ "p-probability-6": {
+  "status": "verified",
+  "hash": "81f74d5b5745",
+  "on": "2026-12-24"
+ },
+ "p-probability-7": {
+  "status": "verified",
+  "hash": "2b769d4d75e6",
+  "on": "2026-12-24"
+ },
+ "p-complement-6": {
+  "status": "verified",
+  "hash": "88674571eb76",
+  "on": "2026-12-24"
+ },
+ "p-complement-7": {
+  "status": "verified",
+  "hash": "32ef9815e423",
+  "on": "2026-12-24"
+ },
+ "p-addition-6": {
+  "status": "verified",
+  "hash": "482a3fcb8f8a",
+  "on": "2026-12-24"
+ },
+ "p-addition-7": {
+  "status": "verified",
+  "hash": "51d68f9b95c8",
+  "on": "2026-12-24"
+ },
+ "p-independence-7": {
+  "status": "verified",
+  "hash": "a5ba39eea7ea",
+  "on": "2026-12-24"
+ },
+ "p-independence-8": {
+  "status": "verified",
+  "hash": "9a04f68f493e",
+  "on": "2026-12-24"
+ },
+ "p-counting-6": {
+  "status": "verified",
+  "hash": "3c026b137b84",
+  "on": "2026-12-24"
+ },
+ "p-counting-7": {
+  "status": "verified",
+  "hash": "edb137d8afb4",
+  "on": "2026-12-24"
+ },
+ "p-combinations-7": {
+  "status": "verified",
+  "hash": "89d9a7353211",
+  "on": "2026-12-24"
+ },
+ "p-combinations-8": {
+  "status": "verified",
+  "hash": "80f5833573ca",
+  "on": "2026-12-24"
+ },
+ "s-return-6": {
+  "status": "verified",
+  "hash": "d0fd18c1ed36",
+  "on": "2026-12-24"
+ },
+ "s-return-7": {
+  "status": "verified",
+  "hash": "7c47e89986ca",
+  "on": "2026-12-24"
+ },
+ "s-benchmark-6": {
+  "status": "verified",
+  "hash": "2439da459e58",
+  "on": "2026-12-24"
+ },
+ "s-benchmark-7": {
+  "status": "verified",
+  "hash": "6a01b147261a",
+  "on": "2026-12-24"
+ },
+ "s-volatility-6": {
+  "status": "verified",
+  "hash": "e37e4ae5887d",
+  "on": "2026-12-24"
+ },
+ "s-volatility-7": {
+  "status": "verified",
+  "hash": "5dfe18fbd0a5",
+  "on": "2026-12-24"
+ },
+ "s-sharpe-7": {
+  "status": "verified",
+  "hash": "0988c9a3e29e",
+  "on": "2026-12-24"
+ },
+ "s-sharpe-8": {
+  "status": "verified",
+  "hash": "87c477a7c779",
+  "on": "2026-12-24"
+ },
+ "s-drawdown-6": {
+  "status": "verified",
+  "hash": "fead4925005b",
+  "on": "2026-12-24"
+ },
+ "s-drawdown-7": {
+  "status": "verified",
+  "hash": "3c95cf5cac78",
+  "on": "2026-12-24"
+ },
+ "s-costs-7": {
+  "status": "verified",
+  "hash": "b96f8654c016",
+  "on": "2026-12-24"
+ },
+ "s-costs-8": {
+  "status": "verified",
+  "hash": "2f7cd059ca01",
+  "on": "2026-12-24"
  }
 }
