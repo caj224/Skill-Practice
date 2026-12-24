@@ -139,7 +139,8 @@ function Unit({ state, setState, unit }) {
         <div className="unit-progress"><Progress unit={unit} stats={stats} /></div>
         <div className="stack">
           {open ? <a className="button primary" href={`#/unit/${unit.id}/practice`}>Practice this unit</a>
-            : <p>Locked until you master {unit.requires.filter((r) => !unitMastered(content, stats, r)).map((r) => content.unitById[r].title).join(" and ")}.</p>}
+            : <p>Locked for now. To open it, master or test out of {unit.requires.filter((r) => !unitMastered(content, stats, r)).map((r, i) => (
+              <React.Fragment key={r}>{i > 0 && " and "}<a href={`#/unit/${r}`}>{content.unitById[r].title}</a></React.Fragment>))}.</p>}
           {!unitMastered(content, stats, unit.id) && (testable
             ? <button type="button" onClick={begin}>{resume ? "Continue the test-out" : "Test out of this unit"}</button>
             : <p className="hint">You can try the test-out again tomorrow.</p>)}
