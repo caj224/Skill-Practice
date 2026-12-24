@@ -16,9 +16,8 @@
 3. Strategy validation: out-of-sample, walk-forward, purged cross-validation, embargo
 4. Vocab-only mode from `terms.json`, both directions, seen cards only, with its own repetition
 5. Strategy cases: a "case" type with 4 to 6 linked questions about one backtest; 5 cases
-6. Confidence: "Sure / Think so / Guessing" on about 1 in 4 questions, with accuracy per level
-7. Mistake patterns: misconception tags on wrong choices, most repeated ones, practice button
-8. Play cards: optional sliders on concept cards
+6. Mistake patterns: misconception tags on wrong choices, most repeated ones, practice button
+7. Play cards: optional sliders on concept cards
 
 ## Decisions
 - No sessions: the app opens on a main menu, and practice runs until you stop.
@@ -26,6 +25,7 @@
 - Opened units and concepts never lock again, even if accuracy slips.
 - A concept is passed after 3 of its last 4 answers are correct. That opens the next concepts in
   its unit, and passing every concept in a unit (or testing out) opens the units that require it.
+- No confidence prompt ("Sure / Guessing"): missed concepts already come back for review.
 - Mastery is a separate status that unlocks nothing: 85% over 10+ attempts on 3+ days.
   Testing out skips the 3 days.
 - Number variants are generated ahead of time and checked in code, never at run time.
