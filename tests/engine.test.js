@@ -1,111 +1,201 @@
 import { describe, expect, it } from "vitest";
+import { CONFIG } from "../src/config.js";
 import { buildContent } from "../src/engine/content.js";
-import { emptyState, isOpen, isPassed, mergeStates, readState } from "../src/engine/progress.js";
-import { advance, answer, buildSession, canResume, interleave } from "../src/engine/session.js";
+import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, pickQuestion, readCard, startTest, testResult, validItem } from "../src/engine/practice.js";
+import { analyze, conceptOpen, emptyState, mergeStates, readState, unitOpen } from "../src/engine/progress.js";
 import { loadRaw } from "../scripts/load-content.mjs";
 
-const rng = () => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const makeRng = () => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const day = (n, hour = 12) => new Date(2026, 0, n, hour).getTime();
 const concept = (id, prerequisites = []) => ({ id, title: id, prerequisites });
-const question = (c, n) => ({ id: `${c}-${n}`, concept: c, type: "choice", difficulty: 1, answer: 0,
-  choices: [{ text: "x" }, { text: "y" }, { text: "z" }] });
-const qs = (c) => [1, 2, 3, 4, 5].map((n) => question(c, n));
+const qs = (c) => [1, 2, 3, 4, 5].map((n) => ({ id: `${c}-${n}`, concept: c, type: "choice", difficulty: 1, answer: 0,
+  choices: [{ text: "x" }, { text: "y" }, { text: "z" }] }));
 const units = [
   { id: "u1", track: "t1", concepts: [concept("a"), concept("b", ["a"])], questions: [...qs("a"), ...qs("b")] },
   { id: "u2", track: "t2", concepts: [concept("x"), concept("y", ["x"])], questions: [...qs("x"), ...qs("y")] },
+  { id: "u3", track: "t1", requires: ["u1"], concepts: [concept("z")], questions: qs("z") },
 ];
 const reviews = Object.fromEntries(units.flatMap((u) => u.questions.map((q) => [q.id, { status: "verified" }])));
-const content = buildContent({ tracks: [{ id: "t1", units: ["u1"] }, { id: "t2", units: ["u2"] }], units, terms: [], sources: {}, reviews });
-const log = (c, results, t0 = 1) => results.map((ok, i) => ({ q: `${c}-${(i % 5) + 1}`, c, ok, a: 0, t: t0 + i }));
-const ofKind = (s, kind) => s.items.filter((i) => i.kind === kind);
+const tracks = [{ id: "t1", units: ["u1", "u3"] }, { id: "t2", units: ["u2"] }];
+const content = buildContent({ tracks, units, terms: [], sources: {}, reviews });
+const log = (c, results, t = day(1)) => results.map((ok, i) => ({ q: `${c}-${(i % 5) + 1}`, c, ok, a: 0, t: t + i }));
+const T = true, F = false;
+const withLog = (entries, more = {}) => ({ ...emptyState(), log: [...entries].sort((p, q) => p.t - q.t),
+  cards: Object.fromEntries(entries.map((e) => [e.c, 1])), ...more });
+const stat = (state, c) => analyze(content, state)[c];
+const mastery = (c) => [1, 2, 3].flatMap((d) => log(c, [T, T, T, T], day(d)));
 
-describe("passing and opening concepts", () => {
-  it("needs 3 of the last 4 correct", () => {
-    expect(isPassed(log("a", [true, true]), "a")).toBe(false);
-    expect(isPassed(log("a", [true, true, true]), "a")).toBe(true);
-    expect(isPassed(log("a", [true, true, true, false]), "a")).toBe(true);
-    expect(isPassed(log("a", [true, true, true, false, false]), "a")).toBe(false);
+// Plays n answers in one sitting. right(item) decides each answer.
+function play(source, state, n, t0, { scope = "all", right = () => true } = {}) {
+  const rng = makeRng();
+  const items = [];
+  let s = state, t = t0;
+  for (let answered = 0; answered < n;) {
+    s = { ...s, current: nextItem(source, s, scope, ++t, rng) };
+    if (!s.current) break;
+    items.push(s.current);
+    if (s.current.kind === "card") { s = readCard(s, t); continue; }
+    const ok = right(s.current);
+    s = answer(source, s, { ok, a: ok ? 0 : 1 }, t);
+    answered++;
+  }
+  return { state: s, items };
+}
+
+describe("passing, mastery and locks", () => {
+  it("passes on 3 of the last 4 correct", () => {
+    expect(stat(withLog(log("a", [T, T])), "a").passed).toBe(false);
+    expect(stat(withLog(log("a", [T, T, F, T])), "a").passed).toBe(true);
+    expect(stat(withLog(log("a", [T, T, T, F, F])), "a").passed).toBe(false);
   });
-  it("keeps a concept closed until its prerequisite is passed", () => {
-    expect(isOpen(content.conceptById.b, [])).toBe(false);
-    expect(isOpen(content.conceptById.b, log("a", [true, true, true]))).toBe(true);
+  it("masters only with enough answers, accuracy and days", () => {
+    expect(stat(withLog(mastery("a")), "a").mastered).toBe(true);
+    expect(stat(withLog(log("a", Array(12).fill(T))), "a").mastered).toBe(false); // one day
+    expect(stat(withLog([1, 2, 3].flatMap((d) => log("a", [T, T, T], day(d)))), "a").mastered).toBe(false); // 9 answers
+    expect(stat(withLog([1, 2, 3].flatMap((d) => log("a", [T, T, T, F], day(d)))), "a").mastered).toBe(false); // 75%
+  });
+  it("opens a concept once its prerequisite is passed, and never closes it again", () => {
+    const open = (s, c) => conceptOpen(content, analyze(content, s), content.conceptById[c]);
+    expect(open(emptyState(), "b")).toBe(false);
+    expect(open(withLog(log("a", [T, T, T])), "b")).toBe(true);
+    expect(open(withLog(log("a", [T, T, T, F, F, F])), "b")).toBe(true);
+  });
+  it("opens a unit only when every concept it requires is mastered", () => {
+    const open = (s) => unitOpen(content, analyze(content, s), "u3");
+    expect(open(withLog(mastery("a")))).toBe(false);
+    expect(open(withLog([...mastery("a"), ...mastery("b")]))).toBe(true);
+    expect(open(withLog([...mastery("a"), ...mastery("b"), ...log("a", [F, F, F], day(9))]))).toBe(true);
   });
 });
 
-describe("building a session", () => {
-  it("starts with one concept per track, card before questions, mixed together", () => {
-    const s = buildSession(content, emptyState(), 1, rng());
-    expect(ofKind(s, "card").map((i) => i.concept).sort()).toEqual(["a", "x"]);
-    expect(ofKind(s, "question")).toHaveLength(10);
-    for (const c of ["a", "x"]) {
-      const first = s.items.findIndex((i) => i.concept === c);
-      expect(s.items[first].kind).toBe("card");
-    }
-    const order = ofKind(s, "question").map((i) => i.concept);
-    expect(order.every((c, i) => i === 0 || c !== order[i - 1])).toBe(true);
+describe("spaced repetition", () => {
+  const dueDay = (entries) => new Date(stat(withLog(entries), "a").due).getDate();
+  const passed = log("a", [T, T, T]);
+  it("comes back after 1, 3, then 7 days when answered on time", () => {
+    expect(dueDay(passed)).toBe(2);
+    expect(dueDay([...passed, ...log("a", [T], day(2))])).toBe(5);
+    expect(dueDay([...passed, ...log("a", [T], day(2)), ...log("a", [T], day(5))])).toBe(12);
   });
-  it("is about 70% review once concepts have been seen", () => {
-    const state = { ...emptyState(), cards: { a: 1, x: 1 }, log: [...log("a", [true, true, true]), ...log("x", [true, true, true])] };
-    const s = buildSession(content, state, 99, rng());
-    const fresh = ofKind(s, "card").map((i) => i.concept);
-    expect(fresh).toHaveLength(1);
-    const q = ofKind(s, "question");
-    expect(q).toHaveLength(12);
-    expect(q.filter((i) => i.concept === fresh[0])).toHaveLength(4);
+  it("is due from the start of the day, whatever time you practiced", () => {
+    expect(stat(withLog(log("a", [T, T, T], day(1, 23))), "a").due).toBe(new Date(2026, 0, 2).getTime());
   });
-  it("introduces nothing new while prerequisites are not passed", () => {
-    const state = { ...emptyState(), cards: { a: 1, x: 1 }, log: [...log("a", [false]), ...log("x", [false])] };
-    const s = buildSession(content, state, 99, rng());
-    expect(ofKind(s, "card")).toHaveLength(0);
-    expect(ofKind(s, "question").length).toBeGreaterThan(0);
-  });
-  it("never shows unreviewed questions or repeats one", () => {
-    const partial = buildContent({ tracks: content.tracks, units, terms: [], sources: {}, reviews: { ...reviews, "a-1": { status: "flagged" } } });
-    const ids = ofKind(buildSession(partial, emptyState(), 1, rng()), "question").map((i) => i.id);
-    expect(ids).not.toContain("a-1");
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-  it("interleaves uneven groups without losing any", () => {
-    const g = (c, n) => Array(n).fill({ concept: c });
-    expect(interleave([g("a", 4), g("b", 1)])).toHaveLength(5);
+  it("ignores correct extra practice before the due date", () =>
+    expect(dueDay([...passed, ...log("a", [T, T, T, T], day(1, 15))])).toBe(2));
+  it("comes back sooner after a miss", () => {
+    const steps = [...passed, ...log("a", [T], day(2)), ...log("a", [T], day(5)), ...log("a", [T], day(12))];
+    expect(dueDay(steps)).toBe(26);
+    expect(dueDay([...steps, ...log("a", [F], day(26))])).toBe(29);
   });
 });
 
-describe("answering", () => {
-  const begin = () => {
-    const state = { ...emptyState() };
-    state.session = buildSession(content, state, 1, rng());
-    return advance(state, 2); // past the first card
-  };
-  it("saves the answer at once and ignores a second tap", () => {
-    const one = answer(content, begin(), { ok: true, a: 0 }, 3, rng());
-    expect(one.log).toHaveLength(1);
-    expect(answer(content, one, { ok: false, a: 1 }, 4, rng())).toBe(one);
+describe("endless practice", () => {
+  it("opens with a card, quizzes it, then brings in the other track", () => {
+    const { items } = play(content, emptyState(), 2, day(1));
+    expect(items.map((i) => `${i.kind} ${i.concept}`)).toEqual(["card a", "question a", "card x", "question x"]);
   });
-  it("brings a missed concept back 3 items later, only once", () => {
-    const state = begin();
-    const missed = state.session.items[state.session.pos];
-    let next = answer(content, state, { ok: false, a: 1 }, 3, rng());
-    const back = next.session.items[state.session.pos + 3];
+  it("never runs out, and never shows a locked or unreviewed question", () => {
+    const partial = buildContent({ tracks, units, terms: [], sources: {}, reviews: { ...reviews, "a-1": { status: "flagged" } } });
+    const { state, items } = play(partial, emptyState(), 300, day(1));
+    expect(state.log).toHaveLength(300);
+    expect(items.some((i) => i.id === "a-1" || i.concept === "z")).toBe(false);
+  });
+  const solid = ["a", "b", "x"].flatMap((c) => log(c, [T, T, T], day(1)));
+  it("keeps new material to 30% of recent answers while reviews are due", () => {
+    // b and x are due; y is still being learned; `fresh` of today's 10 answers were new.
+    const next = (fresh) => {
+      const today = [...log("y", Array(9).fill(F), day(2)).map((e, i) => ({ ...e, n: i < fresh })), ...log("a", [T], day(2, 13))];
+      return nextItem(content, withLog([...solid, ...today]), "all", day(2, 14), makeRng());
+    };
+    expect(next(2)).toMatchObject({ concept: "y", n: true });
+    expect(["b", "x"]).toContain(next(3).concept);
+  });
+  it("holds back new concepts when reviews pile up", () => {
+    const cfg = { mix: { newShare: 0.3, idleNewShare: 0.6, window: 10, learning: 2, backlog: 2 }, retryGap: 3, relapse: { misses: 2, window: 3 } };
+    const full = { ...CONFIG, ...cfg };
+    expect(nextItem(content, withLog(solid), "all", day(2), makeRng(), full).kind).toBe("question");
+    expect(nextItem(content, withLog(solid), "all", day(2), makeRng()).kind).toBe("card");
+  });
+  it("avoids asking the same concept twice in a row", () => {
+    const { items } = play(content, withLog(solid), 60, day(1, 13));
+    const asked = items.filter((i) => i.kind === "question").map((i) => i.concept);
+    expect(asked.filter((c, i) => i && c === asked[i - 1])).toHaveLength(0);
+  });
+  it("stays inside a chosen unit", () => {
+    const { items } = play(content, emptyState(), 40, day(1), { scope: "u2" });
+    expect(new Set(items.map((i) => i.concept))).toEqual(new Set(["x", "y"]));
+    expect(nextItem(content, emptyState(), "u3", day(1))).toBe(null);
+  });
+  it("brings a missed concept back soon with a different question", () => {
+    let missed = null;
+    const { state, items } = play(content, withLog(solid), 5, day(1, 13), { right: (i) => { if (missed) return true; missed = i; return false; } });
+    const back = items.filter((i) => i.kind === "question")[4]; // the miss, three others, then this
     expect(back).toMatchObject({ concept: missed.concept, retry: true });
-    const length = next.session.items.length;
-    next = { ...next, session: { ...next.session, pos: state.session.pos + 3, answered: null } };
-    expect(answer(content, next, { ok: false, a: 1 }, 5, rng()).session.items).toHaveLength(length);
+    expect(back.id).not.toBe(missed.id);
+    expect(state.retries).toEqual([]);
   });
-  it("resumes an unfinished session but not a finished or outdated one", () => {
-    const { session } = begin();
-    expect(canResume(content, session)).toBe(true);
-    expect(canResume(content, { ...session, pos: session.items.length })).toBe(false);
-    expect(canResume(content, { ...session, items: [{ kind: "question", id: "gone", order: [] }] })).toBe(false);
+  it("goes back to the prerequisite after repeated misses", () => {
+    const s = { ...withLog([...log("a", [T, T, T]), ...log("b", [F], day(1, 13))]), current: { kind: "question", id: "b-2", concept: "b", order: [0, 1, 2] } };
+    expect(answer(content, s, { ok: false, a: 1 }, day(1, 14)).retries.map((r) => r.c)).toContain("a");
+  });
+  it("saves at once and ignores a second tap", () => {
+    const { state } = play(content, emptyState(), 1, day(1));
+    expect(state.log).toHaveLength(1);
+    expect(answer(content, state, { ok: false, a: 1 })).toBe(state);
+  });
+  it("prefers a kind of question you haven't seen lately", () => {
+    const some = qs("a").map((q, i) => ({ ...q, family: i < 3 ? "same" : q.id }));
+    const c = buildContent({ tracks, units: [{ ...units[0], questions: [...some, ...qs("b")] }], terms: [], sources: {}, reviews });
+    expect(pickQuestion(c, [{ q: "a-1", c: "a", ok: true, t: 5 }], "a").family).not.toBe("same");
+  });
+  it("rejects a saved question that no longer exists", () => {
+    expect(validItem(content, { kind: "question", id: "a-1", order: [0, 1, 2] })).toBe(true);
+    expect(validItem(content, { kind: "question", id: "gone", order: [] })).toBe(false);
+  });
+});
+
+describe("test-out", () => {
+  const run = (misses) => {
+    let s = startTest(content, emptyState(), "u1", day(1), makeRng());
+    for (let i = 0; i < 4 && !testResult(s.test); i++) {
+      s = answerTest(s, { ok: i >= misses, a: 0 }, day(1) + i);
+      if (testResult(s.test) !== "failed") s = advanceTest(s, day(1) + i);
+    }
+    return s;
+  };
+  it("asks a fixed number per concept", () => {
+    const { test } = startTest(content, emptyState(), "u1", day(1), makeRng());
+    expect(test.items.map((i) => i.concept).sort()).toEqual(["a", "a", "b", "b"]);
+    expect(allowedMisses(test)).toBe(0);
+  });
+  it("masters the unit, opens the next one, and still schedules reviews", () => {
+    const s = run(0);
+    const stats = analyze(content, s);
+    expect(testResult(s.test)).toBe("passed");
+    expect(stats.a.mastered && stats.b.mastered).toBe(true);
+    expect(unitOpen(content, stats, "u3")).toBe(true);
+    expect(new Date(stats.a.due).getDate()).toBe(4);
+  });
+  it("stops when it can't be passed and waits until tomorrow", () => {
+    const s = run(1);
+    expect(testResult(s.test)).toBe("failed");
+    expect(canTest(s, "u1", day(1, 20))).toBe(false);
+    expect(canTest(s, "u1", day(2, 1))).toBe(true);
   });
 });
 
 describe("saved data", () => {
+  it("keeps progress from the first version of the app", () => {
+    const old = { v: 1, cards: { a: 1 }, log: log("a", [T, T, T]), reports: [], session: { items: [], pos: 0 } };
+    const s = readState(old);
+    expect(s.log).toHaveLength(3);
+    expect(stat(s, "a").passed).toBe(true);
+    expect("session" in s).toBe(false);
+  });
   it("merges two copies without losing or doubling answers", () => {
-    const a = { ...emptyState(), log: log("a", [true, true]), cards: { a: 5 } };
-    const b = { ...emptyState(), log: [...log("a", [true, true]), ...log("x", [false], 50)], cards: { a: 3, x: 9 } };
-    const m = mergeStates(a, b);
+    const m = mergeStates(withLog(log("a", [T, T]), { cards: { a: 5 } }), withLog([...log("a", [T, T]), ...log("x", [F], day(2))], { cards: { a: 3, x: 9 }, testedOut: { u2: 7 } }));
     expect(m.log).toHaveLength(3);
     expect(m.cards).toEqual({ a: 3, x: 9 });
+    expect(m.testedOut).toEqual({ u2: 7 });
   });
   it("rejects files that aren't backups", () => {
     expect(readState(null)).toBe(null);
@@ -115,17 +205,11 @@ describe("saved data", () => {
 });
 
 describe("the real course", () => {
-  it("can be finished by someone who always answers correctly", () => {
+  it("can be mastered with 25 right answers a day", () => {
     const real = buildContent(loadRaw());
-    let state = emptyState();
-    for (let day = 1; day <= 40; day++) {
-      state = { ...state, session: buildSession(real, state, day, rng()) };
-      while (state.session.pos < state.session.items.length) {
-        const t = day * 1000 + state.session.pos;
-        if (state.session.items[state.session.pos].kind === "question") state = answer(real, state, { ok: true, a: 0 }, t, rng());
-        state = advance(state, t);
-      }
-    }
-    expect(real.concepts.filter((c) => !isPassed(state.log, c.id)).map((c) => c.id)).toEqual([]);
+    let s = emptyState();
+    for (let d = 1; d <= 14; d++) s = play(real, s, 25, day(d)).state;
+    const stats = analyze(real, s);
+    expect(real.concepts.filter((c) => !stats[c.id].mastered).map((c) => c.id)).toEqual([]);
   });
 });

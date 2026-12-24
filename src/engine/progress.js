@@ -1,16 +1,77 @@
 import { CONFIG } from "../config.js";
 
-// state = { cards: { conceptId: time first read }, log: [{ q, c, ok, a, t }], reports, session }
-export const emptyState = () => ({ v: 1, cards: {}, log: [], reports: [], session: null });
+// cards:     { conceptId: time its card was first read }
+// log:       [{ q, c, ok, a, t, n }]  n = served as new material
+// testedOut: { unitId: time passed }, testTried: { unitId: time of the last failed try }
+// retries:   [{ c, at }]  bring concept c back once the log is `at` long
+// current:   the item on screen; test: a test-out in progress
+export const emptyState = () => ({
+  v: 2, cards: {}, log: [], reports: [], testedOut: {}, testTried: {}, retries: [], current: null, test: null, theme: "auto",
+});
 
-export const attempts = (log, conceptId) => log.filter((e) => e.c === conceptId);
+export const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const daysLater = (t, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); };
 
-export function isPassed(log, conceptId, cfg = CONFIG.pass) {
-  const recent = attempts(log, conceptId).slice(-cfg.window);
-  return recent.filter((e) => e.ok).length >= cfg.correct;
+// Replays the log into one record per concept:
+// { seen, attempts, accuracy, passed, everPassed, mastered, everMastered, step, due }
+// `due` is null until the concept is passed; from then on it is on the review schedule.
+export function analyze(content, state, cfg = CONFIG) {
+  const map = {};
+  for (const c of content.concepts) {
+    map[c.id] = { seen: !!state.cards[c.id], attempts: 0, recent: [], days: new Set(), accuracy: 0,
+      passed: false, everPassed: false, mastered: false, everMastered: false, step: 0, due: null };
+  }
+  const last = cfg.reviewDays.length - 1;
+  const tests = Object.entries(state.testedOut).map(([unit, t]) => ({ t, unit }));
+  const events = [...state.log, ...tests].sort((a, b) => a.t - b.t);
+  for (const e of events) {
+    if (e.unit) {
+      for (const c of content.unitById[e.unit]?.concepts ?? []) {
+        const r = map[c.id];
+        Object.assign(r, { seen: true, tested: true, passed: true, everPassed: true, mastered: true, everMastered: true,
+          step: Math.max(r.step, cfg.testOut.step) });
+        r.due = daysLater(e.t, cfg.reviewDays[r.step]);
+      }
+      continue;
+    }
+    const r = map[e.c];
+    if (!r) continue;
+    r.attempts++;
+    r.days.add(dayKey(e.t));
+    r.recent = [...r.recent, e.ok].slice(-Math.max(cfg.mastery.attempts, cfg.pass.window));
+    const right = (n) => r.recent.slice(-n).filter(Boolean).length;
+    r.accuracy = right(cfg.mastery.attempts) / Math.min(r.recent.length, cfg.mastery.attempts);
+    const wasPassed = r.passed;
+    // A test-out counts as a pass until a miss puts the concept back to the normal rule.
+    if (!e.ok) r.tested = false;
+    r.passed = r.tested || right(cfg.pass.window) >= cfg.pass.correct;
+    r.everPassed ||= r.passed;
+    const full = r.attempts >= cfg.mastery.attempts && r.days.size >= cfg.mastery.days;
+    r.mastered = r.tested || (full && r.accuracy >= cfg.mastery.accuracy);
+    r.everMastered ||= r.mastered;
+
+    if (!r.passed) { r.due = null; r.step = 0; }
+    else if (!wasPassed) { r.step = 0; r.due = daysLater(e.t, cfg.reviewDays[0]); }
+    else if (!e.ok) { r.step = Math.max(0, r.step - cfg.missSteps); r.due = daysLater(e.t, cfg.reviewDays[r.step]); }
+    else if (e.t >= r.due) { r.step = Math.min(last, r.step + 1); r.due = daysLater(e.t, cfg.reviewDays[r.step]); }
+    // Correct but early: extra practice, so the schedule stays put.
+  }
+  return map;
 }
 
-export const isOpen = (concept, log) => concept.prerequisites.every((id) => isPassed(log, id));
+// Units and concepts never lock again once opened, even if accuracy slips.
+export const unitMastered = (content, stats, id) => content.unitById[id].concepts.every((c) => stats[c.id].everMastered);
+export const unitOpen = (content, stats, id) => content.unitById[id].requires.every((r) => unitMastered(content, stats, r));
+export const conceptOpen = (content, stats, c) =>
+  stats[c.id].seen || (unitOpen(content, stats, c.unit) && c.prerequisites.every((p) => stats[p].everPassed));
+
+export function statusOf(content, stats, c) {
+  const r = stats[c.id];
+  if (r.mastered) return "mastered";
+  if (r.passed) return "passed";
+  if (r.seen) return "learning";
+  return conceptOpen(content, stats, c) ? "ready" : "locked";
+}
 
 // Combine two saved copies without losing answers from either.
 export function mergeStates(a, b) {
@@ -19,20 +80,30 @@ export function mergeStates(a, b) {
     for (const e of [...x, ...y]) seen.set(`${e.q}|${e.t}`, e);
     return [...seen.values()].sort((m, n) => m.t - n.t);
   };
-  const cards = { ...a.cards };
-  for (const [id, t] of Object.entries(b.cards)) cards[id] = Math.min(t, cards[id] ?? t);
-  return { ...a, cards, log: union(a.log, b.log), reports: union(a.reports, b.reports) };
+  const pick = (x, y, f) => {
+    const out = { ...x };
+    for (const [id, t] of Object.entries(y)) out[id] = id in out ? f(t, out[id]) : t;
+    return out;
+  };
+  return { ...a, log: union(a.log, b.log), reports: union(a.reports, b.reports), retries: [],
+    cards: pick(a.cards, b.cards, Math.min), testedOut: pick(a.testedOut, b.testedOut, Math.min),
+    testTried: pick(a.testTried, b.testTried, Math.max) };
 }
 
-// Accepts parsed JSON from storage or a backup. Returns null if it isn't ours.
+// Accepts parsed JSON from storage or a backup, including the first version's.
+// Returns null if it isn't ours.
 export function readState(data) {
   if (!data || typeof data !== "object" || !Array.isArray(data.log)) return null;
   const okEntry = (e) => e && typeof e.q === "string" && Number.isFinite(e.t);
+  const times = (o) => Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([, t]) => Number.isFinite(t)));
   return {
     ...emptyState(),
-    cards: data.cards && typeof data.cards === "object" ? data.cards : {},
+    cards: times(data.cards), testedOut: times(data.testedOut), testTried: times(data.testTried),
     log: data.log.filter((e) => okEntry(e) && typeof e.c === "string" && typeof e.ok === "boolean"),
     reports: Array.isArray(data.reports) ? data.reports.filter(okEntry) : [],
-    session: data.session && Array.isArray(data.session.items) ? data.session : null,
+    retries: Array.isArray(data.retries) ? data.retries.filter((r) => r && typeof r.c === "string" && Number.isFinite(r.at)) : [],
+    current: data.current && typeof data.current === "object" ? data.current : null,
+    test: data.test && Array.isArray(data.test.items) ? data.test : null,
+    theme: ["light", "dark"].includes(data.theme) ? data.theme : "auto",
   };
 }

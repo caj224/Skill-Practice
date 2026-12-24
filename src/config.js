@@ -1,15 +1,18 @@
 // Every learning threshold lives here. Progress is recalculated from the answer
 // log, so changing a number never loses history.
 export const CONFIG = {
-  session: {
-    size: 12,          // questions per normal session
-    newShare: 0.3,     // share of a session given to a brand-new concept
-    firstConcepts: 2,  // very first session: how many concepts to introduce...
-    firstQuestions: 5, // ...and how many questions on each
-    retryGap: 3,       // a missed concept comes back this many items later
+  mix: {
+    newShare: 0.3,     // share of new material while reviews are due
+    idleNewShare: 0.6, // ...and when nothing is due
+    window: 10,        // measured over this many recent answers
+    learning: 2,       // new concepts in progress at once
+    backlog: 10,       // more due reviews than this pauses new concepts
   },
-  // Passing a concept opens the next concepts inside a unit.
-  pass: { correct: 3, window: 4 },
-  // Mastering a unit's concepts will unlock later units (milestone 2).
-  mastery: { accuracy: 0.85, minAttempts: 10, minDays: 3 },
+  retryGap: 3,                       // a missed concept returns after this many answers
+  relapse: { misses: 2, window: 3 }, // this many recent misses also brings back a prerequisite
+  pass: { correct: 3, window: 4 },   // passing a concept opens the next ones in its unit
+  mastery: { accuracy: 0.85, attempts: 10, days: 3 }, // mastering a unit unlocks later units
+  reviewDays: [1, 3, 7, 14, 30, 60], // each on-time correct review moves one step along
+  missSteps: 2,                      // a miss moves this many steps back
+  testOut: { perConcept: 2, accuracy: 0.85, step: 1 }, // step: where its reviews start
 };
