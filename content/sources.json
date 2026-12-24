@@ -234,5 +234,25 @@
   "fdr": {
     "title": "Wikipedia, False discovery rate",
     "url": "https://en.wikipedia.org/wiki/False_discovery_rate"
+  },
+  "data-splits": {
+    "title": "Wikipedia, Training, validation, and test data sets",
+    "url": "https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets"
+  },
+  "walk-forward": {
+    "title": "Wikipedia, Walk forward optimization",
+    "url": "https://en.wikipedia.org/wiki/Walk_forward_optimization"
+  },
+  "cross-validation": {
+    "title": "Wikipedia, Cross-validation (statistics)",
+    "url": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)"
+  },
+  "palomar-8.4": {
+    "title": "Palomar, Portfolio Optimization, section 8.4",
+    "url": "https://portfoliooptimizationbook.com/book/8.4-backtesting-market-data.html"
+  },
+  "purged-cv": {
+    "title": "Quantt, Purged Cross-Validation for Financial ML",
+    "url": "https://www.quantt.co.uk/resources/purged-cross-validation"
   }
 }

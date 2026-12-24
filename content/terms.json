@@ -104,5 +104,15 @@
   {"id": "winners-curse", "term": "Winner's curse", "concept": "w-curse", "definition": "Effects that pass a weak test tend to be exaggerated, and shrink when tested again.", "match": ["\\bwinner's curse\\b"]},
   {"id": "family-wise", "term": "Family-wise error rate", "concept": "w-many", "definition": "The chance of at least one false positive across all your tests.", "match": ["\\bfamily-wise\\b"]},
   {"id": "bonferroni", "term": "Bonferroni correction", "concept": "w-bonf", "definition": "Divide the significance level by the number of tests.", "match": ["\\bbonferroni\\b"]},
-  {"id": "fdr", "term": "False discovery rate", "concept": "w-fdr", "definition": "The average share of your discoveries that are false.", "match": ["\\bfalse discovery rate\\b"]}
+  {"id": "fdr", "term": "False discovery rate", "concept": "w-fdr", "definition": "The average share of your discoveries that are false.", "match": ["\\bfalse discovery rate\\b"]},
+  {"id": "training-data", "term": "Training data", "concept": "x-split", "definition": "The part of the history used to build a strategy.", "match": ["\\btraining data\\b"]},
+  {"id": "validation-data", "term": "Validation data", "concept": "x-split", "definition": "The part of the history used to choose between versions.", "match": ["\\bvalidation data\\b"]},
+  {"id": "test-data", "term": "Test data", "concept": "x-split", "definition": "The part of the history kept for one final, honest grade.", "match": ["\\btest data\\b"]},
+  {"id": "walk-forward", "term": "Walk-forward testing", "concept": "x-walk", "definition": "Tune on the past, test untouched on what comes next, move forward and repeat.", "match": ["\\bwalk-forward\\b"]},
+  {"id": "rolling-window", "term": "Rolling window", "concept": "x-window", "definition": "A tuning window of fixed length that drops old data as it moves.", "match": ["\\brolling window\\b"]},
+  {"id": "expanding-window", "term": "Expanding window", "concept": "x-window", "definition": "A tuning window that keeps its start date and grows.", "match": ["\\bexpanding window\\b"]},
+  {"id": "cross-validation", "term": "Cross-validation", "concept": "x-kfold", "definition": "Each block of data takes one turn as the test while the rest is used for building.", "match": ["\\bcross-validat"]},
+  {"id": "fold", "term": "Fold", "concept": "x-kfold", "definition": "One of the equal blocks used in cross-validation.", "match": ["\\bfolds?\\b"]},
+  {"id": "purging", "term": "Purging", "concept": "x-purge", "definition": "Removing training rows whose days overlap the test period.", "match": ["\\bpurg(e|ed|ing)\\b"]},
+  {"id": "embargo", "term": "Embargo", "concept": "x-embargo", "definition": "Dropping an extra stretch of training rows right after the test period.", "match": ["\\bembargo\\b"]}
 ]

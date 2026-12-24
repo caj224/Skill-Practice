@@ -10,6 +10,6 @@
   {"id": "volatility", "title": "Volatility", "units": []},
   {"id": "stochastic", "title": "Stochastic calculus", "units": []},
   {"id": "trading", "title": "Trading intuition", "units": []},
-  {"id": "strategy", "title": "Strategy evaluation", "units": ["strat-1", "strat-2"]},
+  {"id": "strategy", "title": "Strategy evaluation", "units": ["strat-1", "strat-2", "strat-3"]},
   {"id": "crypto", "title": "Crypto", "units": []}
 ]

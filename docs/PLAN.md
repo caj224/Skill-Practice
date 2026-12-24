@@ -13,7 +13,7 @@
 ## Next, one at a time
 1. **Done:** units open on passing instead of mastery
 2. **Done:** Statistics, beginner units: sampling, confidence intervals, tests and p-values, power, multiple testing
-3. Strategy validation: out-of-sample, walk-forward, purged cross-validation, embargo
+3. **Done:** Strategy validation: out-of-sample, walk-forward, purged cross-validation, embargo
 4. Vocab-only mode from `terms.json`, both directions, seen cards only, with its own repetition
 5. Strategy cases: a "case" type with 4 to 6 linked questions about one backtest; 5 cases
 6. Mistake patterns: misconception tags on wrong choices, most repeated ones, practice button
