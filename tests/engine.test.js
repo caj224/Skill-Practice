@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONFIG } from "../src/config.js";
 import { buildContent } from "../src/engine/content.js";
-import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, pickQuestion, readCard, startTest, testResult, validItem } from "../src/engine/practice.js";
+import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, pickQuestion, readCard, startTest, targetLevel, testResult, validItem } from "../src/engine/practice.js";
 import { analyze, conceptOpen, emptyState, mergeStates, readState, unitOpen } from "../src/engine/progress.js";
 import { loadRaw } from "../scripts/load-content.mjs";
 
@@ -211,5 +211,28 @@ describe("the real course", () => {
     for (let d = 1; d <= 35; d++) s = play(real, s, 25, day(d)).state;
     const stats = analyze(real, s);
     expect(real.concepts.filter((c) => !stats[c.id].mastered).map((c) => c.id)).toEqual([]);
+  });
+});
+
+describe("difficulty", () => {
+  const entry = (q, ok, t) => ({ q, c: "a", ok, t });
+  const graded = [1, 1, 1, 2, 2, 3, 3, 3].map((difficulty, i) => ({ ...qs("a")[0], id: "a-" + (i + 1), difficulty }));
+  const c = buildContent({ tracks: [{ id: "t1", units: ["u1"] }], units: [{ id: "u1", track: "t1", concepts: [concept("a")], questions: graded }],
+    terms: [], sources: {}, reviews: Object.fromEntries(graded.map((q) => [q.id, { status: "verified" }])) });
+  const run = (results) => {
+    const entries = [];
+    return results.map((ok, i) => { const q = pickQuestion(c, entries, "a"); entries.push(entry(q.id, ok, i + 1)); return q; });
+  };
+  it("climbs to hard questions within three right answers", () => {
+    expect(run([T, T, T, T, T]).map((q) => q.difficulty)).toEqual([1, 2, 3, 3, 3]);
+  });
+  it("eases off after a miss", () => {
+    expect(run([T, F, T]).map((q) => q.difficulty)).toEqual([1, 2, 1]);
+    expect(targetLevel([entry("a-1", F, 1)], "a")).toBe(1);
+  });
+  it("shows every kind once before repeating, and never repeats back to back", () => {
+    const ids = run(Array(40).fill(T)).map((q) => q.id);
+    expect(new Set(ids.slice(0, 8)).size).toBe(8);
+    ids.forEach((id, i) => i && expect(id).not.toBe(ids[i - 1]));
   });
 });

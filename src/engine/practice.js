@@ -10,9 +10,18 @@ export function shuffle(list, rng = Math.random) {
   return a;
 }
 
-// The kind of question seen longest ago (number variants share a family), then the
-// exact question seen longest ago, then the easier one.
+// How hard the next question on a concept should be: up a step after a right
+// answer, down a step after a miss.
+export function targetLevel(log, conceptId) {
+  let level = 1;
+  for (const e of log) if (e.c === conceptId) level = Math.max(1, Math.min(3, level + (e.ok ? 1 : -1)));
+  return level;
+}
+
+// Kinds of question never seen come first (number variants share a family), closest to
+// the target level. Once all are seen, the half seen most recently sits out.
 export function pickQuestion(content, log, conceptId) {
+  const all = content.live[conceptId] ?? [];
   const byFamily = {}, byId = {};
   for (const e of log) {
     byId[e.q] = e.t;
@@ -20,8 +29,13 @@ export function pickQuestion(content, log, conceptId) {
     if (f) byFamily[f] = e.t;
   }
   const at = (o, k) => o[k] ?? 0;
-  return [...(content.live[conceptId] ?? [])].sort((a, b) =>
-    at(byFamily, a.family) - at(byFamily, b.family) || at(byId, a.id) - at(byId, b.id) || a.difficulty - b.difficulty)[0] ?? null;
+  const families = [...new Set(all.map((q) => q.family))].sort((a, b) => at(byFamily, a) - at(byFamily, b));
+  const unseen = families.filter((f) => !byFamily[f]);
+  const allowed = new Set(unseen.length ? unseen : families.slice(0, Math.ceil(families.length / 2)));
+  const target = targetLevel(log, conceptId);
+  const off = (q) => Math.abs(q.difficulty - target);
+  return all.filter((q) => allowed.has(q.family)).sort((a, b) =>
+    off(a) - off(b) || at(byFamily, a.family) - at(byFamily, b.family) || at(byId, a.id) - at(byId, b.id) || b.difficulty - a.difficulty)[0] ?? null;
 }
 
 // Presentation order is stored with the item, so it looks the same after a reload.
