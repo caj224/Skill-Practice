@@ -90,5 +90,37 @@
   "market-impact": {
     "title": "Wikipedia, Market impact",
     "url": "https://en.wikipedia.org/wiki/Market_impact"
+  },
+  "openintro-2.5": {
+    "title": "OpenIntro Statistics, Random Variables (LibreTexts 2.5)",
+    "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/OpenIntro_Statistics_(Diez_et_al)./02%3A_Probability/2.05%3A_Random_Variables"
+  },
+  "binomial": {
+    "title": "Wikipedia, Binomial distribution",
+    "url": "https://en.wikipedia.org/wiki/Binomial_distribution"
+  },
+  "geometric": {
+    "title": "Wikipedia, Geometric distribution",
+    "url": "https://en.wikipedia.org/wiki/Geometric_distribution"
+  },
+  "poisson": {
+    "title": "Wikipedia, Poisson distribution",
+    "url": "https://en.wikipedia.org/wiki/Poisson_distribution"
+  },
+  "exponential": {
+    "title": "Wikipedia, Exponential distribution",
+    "url": "https://en.wikipedia.org/wiki/Exponential_distribution"
+  },
+  "normal-rule": {
+    "title": "Wikipedia, 68–95–99.7 rule",
+    "url": "https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule"
+  },
+  "fat-tails": {
+    "title": "Wikipedia, Fat-tailed distribution",
+    "url": "https://en.wikipedia.org/wiki/Fat-tailed_distribution"
+  },
+  "clt": {
+    "title": "Wikipedia, Central limit theorem",
+    "url": "https://en.wikipedia.org/wiki/Central_limit_theorem"
   }
 }

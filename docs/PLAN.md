@@ -5,7 +5,8 @@
 2. **Done:** main menu, endless practice, single-unit practice, spaced repetition, unit mastery locks,
    test-out, pre-generated number variants
 3. Vocabulary deck, vocab-only mode, fuller progress view (terms learned, what unlocks next)
-4. Remaining beginner units, one track at a time
+4. **In progress:** remaining beginner units, one track at a time. Added so far: conditional probability
+   and Bayes, expected value and variance, common distributions, backtest flaws
 5. Intermediate and advanced units, in batches
 
 ## Decisions

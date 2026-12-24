@@ -18,7 +18,7 @@
   {"id": "index", "term": "Index", "concept": "s-benchmark", "definition": "A basket tracking a whole market.", "match": ["\\bindex\\b"]},
   {"id": "active-return", "term": "Active return", "concept": "s-benchmark", "definition": "Your return minus the benchmark's return.", "match": ["\\bactive return\\b"]},
   {"id": "volatility", "term": "Volatility", "concept": "s-volatility", "definition": "How widely returns spread around their average.", "match": ["\\bvolatil(ity|e)\\b"]},
-  {"id": "standard-deviation", "term": "Standard deviation", "concept": "s-volatility", "definition": "Roughly, the typical distance from the average.", "match": ["\\bstandard deviations?\\b"]},
+  {"id": "standard-deviation", "term": "Standard deviation", "concept": "s-volatility", "definition": "Roughly, the typical distance from the average.", "match": ["\\bstandard deviations?\\b"], "also": ["d-variance"]},
   {"id": "risk-free-rate", "term": "Risk-free rate", "concept": "s-sharpe", "definition": "What you earn with practically no risk.", "match": ["\\brisk-free\\b"]},
   {"id": "excess-return", "term": "Excess return", "concept": "s-sharpe", "definition": "Return minus the risk-free rate.", "match": ["\\bexcess returns?\\b"]},
   {"id": "sharpe-ratio", "term": "Sharpe ratio", "concept": "s-sharpe", "definition": "Average excess return divided by its volatility.", "match": ["\\bsharpe\\b"]},
@@ -49,5 +49,17 @@
   {"id": "fill", "term": "Fill", "concept": "s-fills", "definition": "An order actually being carried out.", "match": ["\\bfills?\\b", "\\bfilled\\b"]},
   {"id": "market-order", "term": "Market order", "concept": "s-fills", "definition": "Trades right away at whatever price is available.", "match": ["\\bmarket orders?\\b"]},
   {"id": "limit-order", "term": "Limit order", "concept": "s-fills", "definition": "Trades only at your price or better, so it might not trade.", "match": ["\\blimit orders?\\b"]},
-  {"id": "market-impact", "term": "Market impact", "concept": "s-fills", "definition": "Your own order pushing the price against you.", "match": ["\\bmarket impact\\b"]}
+  {"id": "market-impact", "term": "Market impact", "concept": "s-fills", "definition": "Your own order pushing the price against you.", "match": ["\\bmarket impact\\b"]},
+  {"id": "random-variable", "term": "Random variable", "concept": "d-rv", "definition": "A number whose value is decided by chance.", "match": ["\\brandom variables?\\b"]},
+  {"id": "distribution", "term": "Distribution", "concept": "d-rv", "definition": "Every value something can take, and how likely each one is.", "match": ["\\bdistributions?\\b"]},
+  {"id": "expected-value", "term": "Expected value", "concept": "d-ev", "definition": "The average result over many repeats.", "match": ["\\bexpected values?\\b"]},
+  {"id": "variance", "term": "Variance", "concept": "d-variance", "definition": "The average squared distance from the expected value.", "match": ["\\bvariances?\\b"]},
+  {"id": "binomial", "term": "Binomial distribution", "concept": "d-binomial", "definition": "Counts successes in a fixed number of independent tries with the same chance.", "match": ["\\bbinomial\\b"]},
+  {"id": "geometric", "term": "Geometric distribution", "concept": "d-geometric", "definition": "Counts tries until the first success.", "match": ["\\bgeometric\\b"]},
+  {"id": "poisson", "term": "Poisson distribution", "concept": "d-poisson", "definition": "Counts events in a stretch of time, arriving independently at a steady rate.", "match": ["\\bpoisson\\b"]},
+  {"id": "exponential", "term": "Exponential distribution", "concept": "d-exponential", "definition": "The waiting time until the next event, when events arrive as in a Poisson.", "match": ["\\bexponential\\b"]},
+  {"id": "memoryless", "term": "Memoryless", "concept": "d-exponential", "definition": "However long you have waited, the time still to go is distributed the same.", "match": ["\\bmemoryless\\b"]},
+  {"id": "normal", "term": "Normal distribution", "concept": "d-normal", "definition": "The symmetric bell curve.", "match": ["\\bnormal distribution\\b", "\\bbell curve\\b", "\\b(is|are|looks?|look) normal\\b"]},
+  {"id": "central-limit-theorem", "term": "Central limit theorem", "concept": "d-normal", "definition": "Totals of many independent pieces of similar size look normal.", "match": ["\\bcentral limit\\b"]},
+  {"id": "fat-tails", "term": "Fat tails", "concept": "d-normal", "definition": "Extreme values are more common than the bell curve says.", "match": ["\\bfat[ -]tail"]}
 ]
