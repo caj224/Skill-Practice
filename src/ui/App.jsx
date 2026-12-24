@@ -1,57 +1,209 @@
 import React, { useEffect, useRef, useState } from "react";
-import { isPassed, mergeStates, readState } from "../engine/progress.js";
-import { advance, answer, buildSession, canResume } from "../engine/session.js";
+import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, readCard, startTest, testResult, validItem } from "../engine/practice.js";
+import { analyze, dayKey, mergeStates, readState, statusOf, unitMastered, unitOpen } from "../engine/progress.js";
 import { content } from "./content.js";
 import Question, { Feedback } from "./Question.jsx";
 import { download, load, save } from "./store.js";
 
 const REASONS = ["Wrong answer", "Confusing", "Typo", "Too easy", "Too hard"];
-const trackTitle = (id) => content.tracks.find((t) => t.id === id).title;
+const STATUS = { mastered: "Mastered", passed: "Passed", learning: "Learning", ready: "Up next" };
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const trackOf = (id) => content.tracks.find((t) => t.id === id);
+const answersToday = (log) => { const day = dayKey(Date.now()); return log.filter((e) => dayKey(e.t) === day).length; };
 
-// Opening the app always lands in a session: the unfinished one, or a new one.
-function start() {
-  const state = load();
-  return canResume(content, state.session) ? state : { ...state, session: buildSession(content, state) };
+// Pages live in the address (#/practice, #/unit/prob-1), so the phone's back button works.
+function useRoute() {
+  const read = () => location.hash.replace(/^#\/?/, "").split("/");
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const on = () => setRoute(read());
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  return route;
 }
 
 export default function App() {
-  const [state, setState] = useState(start);
+  const [state, setState] = useState(load);
   const [saved, setSaved] = useState(true);
-  const [menu, setMenu] = useState(false);
+  const [page, unitId, sub] = useRoute();
   useEffect(() => { setSaved(save(state)); }, [state]);
+  useEffect(() => { document.documentElement.dataset.theme = state.theme; }, [state.theme]);
+  useEffect(() => { window.scrollTo(0, 0); }, [page, unitId, sub]);
 
-  const { session } = state;
-  const item = session.items[session.pos];
-  const top = useRef(null);
-  useEffect(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [session.pos, session.startedAt]);
-
-  const next = () => setState((s) => advance(s));
-  const again = () => setState((s) => ({ ...s, session: buildSession(content, s) }));
-
+  const unit = content.unitById[unitId];
+  const props = { state, setState };
   return (
     <div className="app">
-      <header>
-        <div className="bar" role="progressbar" aria-label="Session progress" aria-valuemin={0}
-          aria-valuemax={session.items.length} aria-valuenow={session.pos}>
-          <div style={{ width: `${(100 * session.pos) / Math.max(1, session.items.length)}%` }} />
-        </div>
-        <button type="button" className="menu-button" onClick={() => setMenu(true)}>Menu</button>
-      </header>
-      {!saved && <p className="alert">This browser isn't saving your progress. Use Menu, then Export, before you close the app.</p>}
-      <main ref={top} tabIndex={-1} key={`${session.startedAt}-${session.pos}`}>
-        {!item ? <Done state={state} onAgain={again} />
-          : item.kind === "card" ? <Card concept={content.conceptById[item.concept]} onNext={next} />
-          : <Quiz state={state} item={item} setState={setState} onNext={next} />}
-      </main>
-      {menu && <Menu state={state} setState={setState} onClose={() => setMenu(false)} />}
+      {!saved && <p className="alert">This browser isn't saving your progress. Export a backup from Settings before you close the app.</p>}
+      {page === "practice" ? <Practice {...props} scope="all" />
+        : page === "unit" && unit && sub === "practice" ? <Practice {...props} scope={unit.id} />
+        : page === "unit" && unit && sub === "test" ? <Test {...props} unit={unit} />
+        : page === "unit" && unit ? <Unit {...props} unit={unit} />
+        : <Home {...props} />}
     </div>
+  );
+}
+
+// ---------- home ----------
+function Home({ state, setState }) {
+  const [settings, setSettings] = useState(false);
+  const stats = analyze(content, state);
+  const all = Object.values(stats);
+  const due = all.filter((r) => r.due !== null && r.due <= Date.now()).length;
+  const weakest = content.concepts.filter((c) => stats[c.id].attempts >= 3 && !stats[c.id].mastered && stats[c.id].accuracy < 0.85)
+    .sort((a, b) => stats[a.id].accuracy - stats[b.id].accuracy).slice(0, 3);
+  const ready = content.tracks.filter((t) => t.units.length);
+  const soon = content.tracks.filter((t) => !t.units.length);
+  return (
+    <>
+      <header>
+        <h1>Skill Practice</h1>
+        <button type="button" onClick={() => setSettings(true)}>Settings</button>
+      </header>
+      <main>
+        <a className="button primary" href="#/practice">{state.log.length ? "Keep practicing" : "Start practicing"}</a>
+        <p className="hint">
+          {due ? `${count(due, "concept")} due for review, mixed with new ideas.` : "A mix of new ideas and review. Stop whenever you like."}
+        </p>
+        <ul className="stats">
+          <li><b>{answersToday(state.log)}</b>answered today</li>
+          <li><b>{all.filter((r) => r.passed).length}/{all.length}</b>passed</li>
+          <li><b>{all.filter((r) => r.mastered).length}/{all.length}</b>mastered</li>
+        </ul>
+        {ready.map((t) => (
+          <section key={t.id}>
+            <h2 className="section">{t.title}</h2>
+            {t.units.map((id) => <UnitLink key={id} unit={content.unitById[id]} stats={stats} />)}
+          </section>
+        ))}
+        {weakest.length > 0 && (
+          <section>
+            <h2 className="section">Weakest concepts</h2>
+            <ul className="concepts">{weakest.map((c) => (
+              <li key={c.id}><a className="line" href={`#/unit/${c.unit}`}>{c.title}<small>{Math.round(stats[c.id].accuracy * 100)}% lately</small></a></li>
+            ))}</ul>
+          </section>
+        )}
+        <h2 className="section">Coming later</h2>
+        <p className="soon">{soon.map((t) => t.title).join(", ")}</p>
+      </main>
+      {settings && <Settings state={state} setState={setState} onClose={() => setSettings(false)} />}
+    </>
+  );
+}
+
+function progressOf(unit, stats) {
+  const rows = unit.concepts.map((c) => stats[c.id]);
+  return { total: rows.length, mastered: rows.filter((r) => r.mastered).length, passed: rows.filter((r) => r.passed).length };
+}
+
+function Progress({ unit, stats }) {
+  const { total, mastered, passed } = progressOf(unit, stats);
+  return (
+    <>
+      <div className="bar" aria-hidden="true">
+        <div style={{ width: `${(100 * mastered) / total}%` }} />
+        <div className="partial" style={{ width: `${(100 * Math.max(0, passed - mastered)) / total}%` }} />
+      </div>
+      <small>{passed} of {total} passed, {mastered} mastered</small>
+    </>
+  );
+}
+
+function UnitLink({ unit, stats }) {
+  const label = unitMastered(content, stats, unit.id) ? "Mastered" : unitOpen(content, stats, unit.id) ? "" : "Locked";
+  return (
+    <a className="unit" href={`#/unit/${unit.id}`}>
+      <span className="top"><b>{unit.title}</b><small>{label}</small></span>
+      <Progress unit={unit} stats={stats} />
+    </a>
+  );
+}
+
+// ---------- one unit ----------
+function Unit({ state, setState, unit }) {
+  const stats = analyze(content, state);
+  const open = unitOpen(content, stats, unit.id);
+  const testable = canTest(state, unit.id);
+  const resume = state.test?.unit === unit.id && !testResult(state.test);
+  const begin = () => {
+    if (!resume) setState((s) => startTest(content, s, unit.id));
+    location.hash = `#/unit/${unit.id}/test`;
+  };
+  return (
+    <>
+      <Top note={trackOf(unit.track).title} />
+      <main>
+        <h1>{unit.title}</h1>
+        <div className="unit-progress"><Progress unit={unit} stats={stats} /></div>
+        <div className="stack">
+          {open ? <a className="button primary" href={`#/unit/${unit.id}/practice`}>Practice this unit</a>
+            : <p>Locked until you master {unit.requires.filter((r) => !unitMastered(content, stats, r)).map((r) => content.unitById[r].title).join(" and ")}.</p>}
+          {!unitMastered(content, stats, unit.id) && (testable
+            ? <button type="button" onClick={begin}>{resume ? "Continue the test-out" : "Test out of this unit"}</button>
+            : <p className="hint">You can try the test-out again tomorrow.</p>)}
+        </div>
+        <h2 className="section">Concepts</h2>
+        <ul className="concepts">
+          {unit.concepts.map((c) => {
+            const status = statusOf(content, stats, { ...c, unit: unit.id });
+            const needs = c.prerequisites.filter((p) => !stats[p].everPassed).map((p) => content.conceptById[p].title);
+            const note = STATUS[status] ?? (needs.length ? `Needs ${needs.join(" and ")}` : "Locked");
+            return (
+              <li key={c.id} className={status}>
+                {stats[c.id].seen ? (
+                  <details>
+                    <summary>{c.title}<small>{note}</small></summary>
+                    <p>{c.card.definition}</p><p>{c.card.example}</p>
+                  </details>
+                ) : <div className="line">{c.title}<small>{note}</small></div>}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="hint">Passed means 3 of your last 4 answers were right. Mastered means 85% right over 10 or more answers, on at least 3 days.</p>
+      </main>
+    </>
+  );
+}
+
+// ---------- practice: one item after another, for as long as you like ----------
+function Top({ note, back = "#/", label = "Home" }) {
+  return <header><a className="button" href={back}>{label}</a><span>{note}</span></header>;
+}
+
+function Practice({ state, setState, scope }) {
+  const { current } = state;
+  const usable = validItem(content, current) && current.scope === scope;
+  const next = () => setState((s) => ({ ...s, current: nextItem(content, s, scope) }));
+  // Come back to an unanswered question, but never to one already done.
+  const [ready, setReady] = useState(false);
+  useEffect(() => { if (!usable || current.answered) next(); setReady(true); }, [scope]);
+
+  const key = usable ? `${current.id ?? current.concept}-${state.log.length - (current.answered ? 1 : 0)}` : "none";
+  const top = useRef(null);
+  useEffect(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [key]);
+
+  const back = scope === "all" ? {} : { back: `#/unit/${scope}`, label: "Back" };
+  return (
+    <>
+      <Top {...back} note={`${answersToday(state.log)} answered today`} />
+      <main ref={top} tabIndex={-1} key={key}>
+        {!ready ? null : !usable ? <p>Nothing to practice here yet. This unit is still locked.</p>
+          : current.kind === "card" ? (
+            <Card concept={content.conceptById[current.concept]}
+              onNext={() => setState((s) => { const read = readCard(s); return { ...read, current: nextItem(content, read, scope) }; })} />
+          ) : <Asked item={current} setState={setState} onNext={next} onAnswer={(r) => setState((s) => answer(content, s, r))} />}
+      </main>
+    </>
   );
 }
 
 function Card({ concept, onNext }) {
   return (
     <>
-      <p className="kind">New idea · {trackTitle(concept.track)}</p>
+      <p className="kind">New idea · {trackOf(concept.track).title}</p>
       <h1>{concept.title}</h1>
       <p className="definition">{concept.card.definition}</p>
       <h2>Example</h2>
@@ -63,22 +215,21 @@ function Card({ concept, onNext }) {
   );
 }
 
-function Quiz({ state, item, setState, onNext }) {
+function Asked({ item, setState, onAnswer, onNext }) {
   const q = content.questionById[item.id];
-  const { answered } = state.session;
+  const { answered } = item;
   const button = useRef(null);
   useEffect(() => { if (answered) button.current?.focus({ preventScroll: true }); }, [answered]);
   return (
     <>
-      <Question q={q} item={item} answered={answered}
-        onAnswer={(result) => setState((s) => answer(content, s, result))} />
+      <Question q={q} item={item} answered={answered} onAnswer={onAnswer} />
       {answered && (
         <>
           <Feedback q={q} answered={answered} source={content.sources[q.source]}>
-            <Report id={q.id} onReport={(why) =>
+            <Report onReport={(why) =>
               setState((s) => ({ ...s, reports: [...s.reports, { q: q.id, why, t: Date.now() }] }))} />
           </Feedback>
-          <div className="dock"><button ref={button} type="button" className="primary" onClick={onNext}>Continue</button></div>
+          <div className="dock"><button ref={button} type="button" className="primary" onClick={onNext}>Next</button></div>
         </>
       )}
     </>
@@ -89,7 +240,7 @@ function Report({ onReport }) {
   const [step, setStep] = useState("idle");
   const reasons = useRef(null);
   useEffect(() => { if (step === "ask") reasons.current.scrollIntoView({ block: "nearest" }); }, [step]);
-  if (step === "sent") return <p className="hint" role="status">Reported. You'll find it in the menu.</p>;
+  if (step === "sent") return <p className="hint" role="status">Reported. You'll find it in Settings.</p>;
   if (step === "idle") return <button type="button" className="link" onClick={() => setStep("ask")}>Report question</button>;
   return (
     <div ref={reasons} className="reasons" role="group" aria-label="What's wrong with this question?">
@@ -99,27 +250,39 @@ function Report({ onReport }) {
   );
 }
 
-function Done({ state, onAgain }) {
-  const { session, log } = state;
-  const answers = log.filter((e) => e.t >= session.startedAt);
-  const right = answers.filter((e) => e.ok).length;
-  const missed = [...new Set(answers.filter((e) => !e.ok).map((e) => e.c))].map((id) => content.conceptById[id]).filter(Boolean);
-  const touched = [...new Set(answers.map((e) => e.c))];
-  const before = log.filter((e) => e.t < session.startedAt);
-  const passed = touched.filter((id) => isPassed(log, id) && !isPassed(before, id)).map((id) => content.conceptById[id]);
+// ---------- test-out ----------
+function Test({ state, setState, unit }) {
+  const test = state.test?.unit === unit.id && state.test.items.every((i) => validItem(content, i)) ? state.test : null;
+  const top = useRef(null);
+  useEffect(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [test?.pos]);
+  const back = { back: `#/unit/${unit.id}`, label: "Back" };
+  if (!test) return <><Top {...back} note="Test-out" /><main><p>This test isn't running. Go back to the unit to start it.</p></main></>;
+
+  const item = test.items[test.pos];
+  const result = testResult(test);
+  const spare = allowedMisses(test) - test.wrong;
+  // On a fatal miss, show that question's feedback first, then the result.
+  const over = result === "passed" || (result === "failed" && !item?.answered);
   return (
     <>
-      <p className="kind">Session done</p>
-      <h1>{right} of {answers.length} correct</h1>
-      {passed.length > 0 && <><h2>Passed</h2><ul>{passed.map((c) => <li key={c.id}>{c.title}</li>)}</ul></>}
-      {missed.length > 0 && <><h2>Worth another look</h2>{missed.map((c) => (
-        <details key={c.id}><summary>{c.title}</summary><p>{c.card.definition}</p></details>))}</>}
-      <div className="dock"><button type="button" className="primary" onClick={onAgain}>Start another session</button></div>
+      <Top {...back} note={over ? "Test-out" : `Question ${test.pos + 1} of ${test.items.length} · ${spare > 0 ? `${spare} ${spare === 1 ? "miss" : "misses"} allowed` : spare === 0 ? "no misses left" : "over the limit"}`} />
+      <main ref={top} tabIndex={-1} key={test.pos}>
+        {over ? (
+          <>
+            <h1>{result === "passed" ? "You tested out" : "Not this time"}</h1>
+            <p>{result === "passed"
+              ? `${unit.title} now counts as mastered. Its concepts will still come up for review now and then.`
+              : `That's ${test.wrong} wrong, and passing allows ${allowedMisses(test)}. You can try again tomorrow. Practicing the unit will cover what you missed.`}</p>
+            <div className="dock"><a className="button primary" href={result === "passed" ? "#/" : `#/unit/${unit.id}`}>{result === "passed" ? "Back to home" : "Back to the unit"}</a></div>
+          </>
+        ) : <Asked item={item} setState={setState} onAnswer={(r) => setState((s) => answerTest(s, r))} onNext={() => setState((s) => advanceTest(s))} />}
+      </main>
     </>
   );
 }
 
-function Menu({ state, setState, onClose }) {
+// ---------- settings ----------
+function Settings({ state, setState, onClose }) {
   const ref = useRef(null);
   const [note, setNote] = useState("");
   useEffect(() => { ref.current.showModal(); }, []);
@@ -131,9 +294,9 @@ function Menu({ state, setState, onClose }) {
     let data = null;
     try { data = readState(JSON.parse(await file.text())); } catch { /* handled below */ }
     if (!data) return setNote("That file isn't a Skill Practice backup. Nothing changed.");
-    const merged = mergeStates(state, data);
+    const added = mergeStates(state, data).log.length - state.log.length;
     setState((s) => mergeStates(s, data));
-    setNote(`Added ${merged.log.length - state.log.length} answers from the backup.`);
+    setNote(`Added ${count(added, "answer")} from the backup.`);
   };
   const copyReports = async () => {
     const text = state.reports.map((r) => `${r.q}: ${r.why}`).join("\n");
@@ -142,9 +305,14 @@ function Menu({ state, setState, onClose }) {
   };
 
   return (
-    <dialog ref={ref} onClose={onClose} aria-label="Menu">
-      <h1>Skill Practice</h1>
-      <p>{state.log.length} answers so far. Progress saves after every tap, so you can close the app anytime.</p>
+    <dialog ref={ref} onClose={onClose} aria-label="Settings">
+      <h1>Settings</h1>
+      <h2>Colors</h2>
+      <div className="row" role="group" aria-label="Colors">
+        {[["auto", "Match device"], ["light", "Light"], ["dark", "Dark"]].map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={state.theme === id} onClick={() => setState((s) => ({ ...s, theme: id }))}>{label}</button>
+        ))}
+      </div>
       <h2>Backup</h2>
       <p>Progress lives only on this device. Importing adds to what's here and never removes anything.</p>
       <div className="row">
@@ -159,7 +327,7 @@ function Menu({ state, setState, onClose }) {
         </>
       )}
       <p className="hint" role="status">{note}</p>
-      <button type="button" className="primary" onClick={() => ref.current.close()}>Back to practice</button>
+      <button type="button" className="primary" onClick={() => ref.current.close()}>Done</button>
     </dialog>
   );
 }

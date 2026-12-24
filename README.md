@@ -1,7 +1,8 @@
 # Skill Practice
 
-Quick quant drills that start from zero: tap-only questions, 2 to 5 minutes at a time.
-Opening the app goes straight into a session. Everything runs in the browser, works
+Quick quant drills that start from zero, all by tapping. The main menu shows topics and
+progress. Practice is an endless mix of review and new ideas, across everything or inside
+one unit; stop whenever you like. Everything runs in the browser, works
 offline, and saves on the device (`localStorage`, key `skill-practice:v1`).
 
 ```bash
@@ -18,9 +19,10 @@ npm run build      # static site in dist/
 |---|---|
 | `content/<track>/*.json` | Units: concept cards and questions |
 | `content/tracks.json`, `terms.json`, `sources.json` | Track order, vocabulary, citations |
+| `content/templates.json` | Number questions with parameters; `npm run variants` writes them to `variants.json` |
 | `content/reviews.json` | Which questions passed review, tied to their exact text |
-| `src/config.js` | Session size, passing and mastery thresholds |
-| `src/engine/` | Progress and session logic, no UI code |
+| `src/config.js` | Review mix and schedule, passing and mastery thresholds |
+| `src/engine/` | Progress, scheduling and practice logic, no UI code |
 | `src/ui/` | Screens |
 | `scripts/` | Validator and review tool |
 | `docs/PLAN.md` | Skill tree and milestones |

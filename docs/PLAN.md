@@ -2,12 +2,16 @@
 
 ## Milestones
 1. **Done:** session loop, saved progress, first units of Probability and Strategy evaluation
-2. Spaced repetition, unit mastery locks, test-out, pre-generated number variants
-3. Vocabulary deck, vocab-only mode, progress view
+2. **Done:** main menu, endless practice, single-unit practice, spaced repetition, unit mastery locks,
+   test-out, pre-generated number variants
+3. Vocabulary deck, vocab-only mode, fuller progress view (terms learned, what unlocks next)
 4. Remaining beginner units, one track at a time
 5. Intermediate and advanced units, in batches
 
 ## Decisions
+- No sessions: the app opens on a main menu, and practice runs until you stop.
+- A failed test-out can be retried the next day, because answers are shown as you go.
+- Opened units and concepts never lock again, even if accuracy slips.
 - Concepts inside a unit open after 3 of the last 4 answers are correct. Units will need
   mastery: 85% over 10+ attempts on 3+ days. Testing out skips the 3 days.
 - Number variants are generated ahead of time and checked in code, never at run time.

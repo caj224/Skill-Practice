@@ -7,7 +7,7 @@ const LABELS = { choice: "Pick one", "true-false": "True or false", match: "Matc
 export default function Question({ q, item, answered, onAnswer }) {
   return (
     <>
-      <p className="kind">{LABELS[q.type]}{item.retry && " · another try"}</p>
+      <p className="kind">{LABELS[q.type]}{item.retry && " · second look"}</p>
       <h1 className="stem">{q.stem}</h1>
       {q.chart && <Chart chart={q.chart} />}
       {q.type === "match"
