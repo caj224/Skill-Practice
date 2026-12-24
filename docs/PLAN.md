@@ -50,3 +50,25 @@
 | 12. Betting and arbitrage | Odds and edge; prediction markets; arbitrage | Expected value |
 | 13. Linear algebra | Vectors and matrices; covariance, eigenvectors and PCA | Open at start |
 | 11. Crypto | Cryptography basics; how DEXs work; perps and funding | Returns; perps need Futures |
+
+## Topic notes
+Topics for later units. No questions written yet.
+
+**From the MIT Sloan Business Club Quant Bible.** Topics only: write original questions and
+verify answers elsewhere, since it contains errors.
+- Probability: linearity of expectation, indicator variables, stopping games
+- Statistics: law of large numbers, central limit theorem, what a confidence interval does and
+  doesn't mean
+- Regression: assumptions, multicollinearity, omitted variable bias, bias-variance, ridge vs lasso
+- Trading: quoting a market, spread width and uncertainty, skewing quotes for inventory, updating
+  after a trade, tracking position and P&L
+
+**Strategy evaluation, "test the claim" scenarios** based on common chart-trading advice.
+Never present chart patterns as proven signals.
+- Turn a vague rule ("buy the breakout") into one precise enough to test
+- Hand-picked charts, hindsight-drawn lines, one big winner as proof
+- "More confirmations are better": more rules means more ways to overfit
+- Win rate without payoff size; a pattern with no baseline to compare to
+- Position size from maximum loss and stop distance; stops can slip
+
+Don't add the source PDFs to the repo.
