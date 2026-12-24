@@ -1,0 +1,14 @@
+{
+  "openintro-2.1": {"title": "OpenIntro Statistics, Defining Probability (LibreTexts 2.1)", "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/OpenIntro_Statistics_(Diez_et_al)./02%3A_Probability/2.01%3A_Defining_Probability"},
+  "grinstead-3.1": {"title": "Grinstead & Snell, Introductory Probability, 3.1 Permutations", "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Introductory_Probability_(Grinstead_and_Snell)/03%3A_Combinatorics/3.01%3A_Permutations"},
+  "grinstead-3.2": {"title": "Grinstead & Snell, Introductory Probability, 3.2 Combinations", "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Introductory_Probability_(Grinstead_and_Snell)/03%3A_Combinatorics/3.02%3A_Combinations"},
+  "gamblers-fallacy": {"title": "Wikipedia, Gambler's fallacy", "url": "https://en.wikipedia.org/wiki/Gambler%27s_fallacy"},
+  "sharpe-1994": {"title": "William F. Sharpe (1994), The Sharpe Ratio", "url": "https://web.stanford.edu/~wfsharpe/art/sr/SR.htm"},
+  "rate-of-return": {"title": "Wikipedia, Rate of return", "url": "https://en.wikipedia.org/wiki/Rate_of_return"},
+  "attribution": {"title": "Wikipedia, Performance attribution", "url": "https://en.wikipedia.org/wiki/Performance_attribution"},
+  "volatility": {"title": "Wikipedia, Volatility (finance)", "url": "https://en.wikipedia.org/wiki/Volatility_(finance)"},
+  "drawdown": {"title": "Wikipedia, Drawdown (economics)", "url": "https://en.wikipedia.org/wiki/Drawdown_(economics)"},
+  "bid-ask": {"title": "Wikipedia, Bid-ask spread", "url": "https://en.wikipedia.org/wiki/Bid%E2%80%93ask_spread"},
+  "slippage": {"title": "Wikipedia, Slippage (finance)", "url": "https://en.wikipedia.org/wiki/Slippage_(finance)"},
+  "turnover": {"title": "Outlook Funds Trust, SEC Form N-1A (portfolio turnover)", "url": "https://www.sec.gov/Archives/edgar/data/0001590074/000143510913000492/d30833.htm"}
+}

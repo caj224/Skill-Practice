@@ -1,0 +1,403 @@
+{
+  "id": "prob-1",
+  "track": "probability",
+  "title": "Chance and counting",
+  "level": "beginner",
+  "concepts": [
+    {
+      "id": "p-probability", "title": "Probability", "prerequisites": [],
+      "card": {
+        "definition": "An outcome is one possible result, like rolling a 4. An event is any set of outcomes, like rolling an even number. The probability of an event is the share of the time it would happen over endless repeats, from 0 (never) to 1 (always).",
+        "example": "A fair die has 6 equally likely outcomes. Rolling an even number covers 3 of them, so its probability is 3/6 = 1/2. Over a few rolls you may be far from half; over many rolls the share settles near 1/2. That settling is the law of large numbers.",
+        "trader": "A trade that wins 55% of the time can easily lose today. The 55% only shows up over many trades."
+      }
+    },
+    {
+      "id": "p-complement", "title": "Complement", "prerequisites": ["p-probability"],
+      "card": {
+        "definition": "The complement of an event is everything else: the event not happening. An event and its complement always add to 1, so P(not A) = 1 − P(A). P(A) is shorthand for the probability of A.",
+        "example": "If there is a 30% chance of rain, there is a 70% chance of no rain.",
+        "trader": "\"At least one loss\" is messy to count directly. \"No losses at all\" is easy. Work out the easy one and subtract from 1."
+      }
+    },
+    {
+      "id": "p-addition", "title": "Adding probabilities", "prerequisites": ["p-complement"],
+      "card": {
+        "definition": "Two events are disjoint if they cannot both happen. For disjoint events, add: P(A or B) = P(A) + P(B). If they can overlap, adding counts the overlap twice, so subtract it once: P(A) + P(B) − P(A and B). \"Or\" includes both happening.",
+        "example": "On one die roll, 1 and 6 are disjoint, so P(1 or 6) = 1/6 + 1/6 = 1/3.",
+        "trader": "Adding up the chances of separate risks overstates the total when those risks can strike together."
+      }
+    },
+    {
+      "id": "p-independence", "title": "Independence", "prerequisites": ["p-addition"],
+      "card": {
+        "definition": "Two events are independent if knowing one happened tells you nothing about the other. For independent events, multiply: P(A and B) = P(A) × P(B). The gambler's fallacy is thinking a streak makes the opposite result \"due\" when the events are independent.",
+        "example": "Two fair coin flips: P(both heads) = 1/2 × 1/2 = 1/4.",
+        "trader": "Multiplying makes joint disasters look tiny. If the bets are actually linked, the real chance can be much bigger."
+      }
+    },
+    {
+      "id": "p-counting", "title": "Counting choices", "prerequisites": ["p-probability"],
+      "card": {
+        "definition": "Multiplication principle: when a task has steps, multiply the number of options at each step. An ordered arrangement is called a permutation. Arranging n different things can be done in n! ways (say \"n factorial\"), meaning n × (n − 1) × … × 1.",
+        "example": "2 shirts and 3 hats make 2 × 3 = 6 outfits. Three books can be lined up in 3! = 3 × 2 × 1 = 6 orders.",
+        "trader": "A few settings on a trading rule quickly multiply into thousands of versions, and some will look good by pure luck."
+      }
+    },
+    {
+      "id": "p-combinations", "title": "Combinations", "prerequisites": ["p-counting"],
+      "card": {
+        "definition": "A combination is a selection where order does not matter. Count the ordered picks, then divide by the number of ways to order each group.",
+        "example": "Pairs from 4 people: 4 × 3 = 12 ordered picks. Each pair was counted 2 times (AB and BA), so there are 12 / 2 = 6 pairs.",
+        "trader": "This is how many pairs of stocks you could compare. The number grows much faster than the list of stocks."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "p-probability-1", "concept": "p-probability", "type": "choice", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "You roll a fair six-sided die. What is the probability of rolling a 5 or a 6?",
+      "choices": [
+        {"text": "1/3", "why": "2 winning faces out of 6 equally likely faces is 2/6 = 1/3."},
+        {"text": "1/6", "why": "That is the chance of one particular face. Here two faces win."},
+        {"text": "1/2", "why": "That compares 2 winning faces with 4 losing ones. Divide by all 6 faces instead."},
+        {"text": "2/3", "why": "That is the chance of missing: 4 of the 6 faces lose."}
+      ],
+      "answer": 0, "check": "2/6", "intuition": "Winning outcomes over all outcomes, when each is equally likely."
+    },
+    {
+      "id": "p-probability-2", "concept": "p-probability", "type": "true-false", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "If an event is extremely likely, its probability can be 1.2.",
+      "choices": [
+        {"text": "True", "why": "Probability is a share of the time, and nothing happens more than 100% of the time."},
+        {"text": "False", "why": "Probability runs from 0 to 1. Even a certain event is only 1."}
+      ],
+      "answer": 1, "intuition": "If a probability comes out above 1, something was double counted."
+    },
+    {
+      "id": "p-probability-3", "concept": "p-probability", "type": "choice", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "A reliable forecast says there is a 70% chance of rain tomorrow. What does that mean?",
+      "choices": [
+        {"text": "Of many days like this, about 70% get rain", "why": "Probability is the long-run share of the time something happens."},
+        {"text": "It will rain for about 70% of tomorrow", "why": "The 70% is about whether it rains, not how long it lasts."},
+        {"text": "It will rain, since 70% is more than half", "why": "Likely is not certain. About 3 in 10 such days stay dry."},
+        {"text": "The forecast is wrong if it stays dry", "why": "One dry day is expected 30% of the time, so it proves little."}
+      ],
+      "answer": 0, "intuition": "One result can't prove a probability wrong. Many results can."
+    },
+    {
+      "id": "p-probability-4", "concept": "p-probability", "type": "bigger", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "You flip a fair coin. Which is more likely to end with 70% or more heads?",
+      "choices": [
+        {"text": "10 flips", "why": "Small samples swing widely. 7 or more heads in 10 is not rare."},
+        {"text": "1,000 flips", "why": "With 1,000 flips the share of heads sits very close to 50%, so 700 heads is almost impossible."},
+        {"text": "Equally likely", "why": "The chance per flip is the same, but the share of heads settles down as flips add up."}
+      ],
+      "answer": 0, "intuition": "Small samples produce extreme results. Large samples settle down."
+    },
+    {
+      "id": "p-probability-5", "concept": "p-probability", "type": "match", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "Match each term to its meaning.",
+      "pairs": [
+        {"term": "Outcome", "definition": "One possible result"},
+        {"term": "Event", "definition": "A set of possible results"},
+        {"term": "Probability", "definition": "Long-run share of the time something happens"},
+        {"term": "Law of large numbers", "definition": "Observed shares settle down as trials add up"}
+      ],
+      "intuition": "Outcomes build events, and events have probabilities."
+    },
+    {
+      "id": "p-complement-1", "concept": "p-complement", "type": "choice", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "A trade has a 55% chance of making money. What is the chance it does not make money?",
+      "choices": [
+        {"text": "45%", "why": "The two must add to 100%, and 100 − 55 = 45."},
+        {"text": "55%", "why": "That is the chance it does make money."},
+        {"text": "50%", "why": "Two possibilities do not have to be equally likely."},
+        {"text": "35%", "why": "55 + 35 is only 90. The two must add to 100."}
+      ],
+      "answer": 0, "check": "100-55", "intuition": "It happens or it doesn't. Together that is 100%."
+    },
+    {
+      "id": "p-complement-2", "concept": "p-complement", "type": "choice", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "You flip a fair coin twice. The four equally likely results are HH, HT, TH and TT. What is the probability of at least one head?",
+      "choices": [
+        {"text": "3/4", "why": "Only TT has no heads, so it is 1 − 1/4 = 3/4."},
+        {"text": "1/2", "why": "That is the chance of exactly one head. HH counts too."},
+        {"text": "1/4", "why": "That is the chance of no heads, the opposite event."},
+        {"text": "1", "why": "Adding 1/2 + 1/2 counts HH twice. TT can still happen."}
+      ],
+      "answer": 0, "check": "1-1/4", "intuition": "For \"at least one\", work out \"none\" and subtract from 1."
+    },
+    {
+      "id": "p-complement-3", "concept": "p-complement", "type": "choice", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "You make three trades. What is the complement of \"at least one trade wins\"?",
+      "choices": [
+        {"text": "No trade wins", "why": "If it is false that at least one wins, then none do."},
+        {"text": "At least one trade loses", "why": "One win and two losses fits both statements, so they are not opposites."},
+        {"text": "All three trades win", "why": "That is one way for \"at least one wins\" to be true."},
+        {"text": "Exactly one trade wins", "why": "That also makes \"at least one wins\" true."}
+      ],
+      "answer": 0, "intuition": "The opposite of \"at least one\" is \"none\"."
+    },
+    {
+      "id": "p-complement-4", "concept": "p-complement", "type": "flaw", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "\"This stock has a 60% chance of rising tomorrow, so it has a 40% chance of falling.\" What's the flaw?",
+      "choices": [
+        {"text": "It could also end unchanged", "why": "\"Not rising\" covers falling and staying flat. The 40% is shared between them."},
+        {"text": "Rising and falling can both happen", "why": "Over one day's close, the price cannot end both higher and lower."},
+        {"text": "The two chances should each be 50%", "why": "Nothing forces the chances to be equal."},
+        {"text": "The chance of falling should be 60%", "why": "Then the total would be 120%, which is impossible."}
+      ],
+      "answer": 0, "intuition": "The complement of \"up\" is \"not up\", which isn't the same as \"down\"."
+    },
+    {
+      "id": "p-complement-5", "concept": "p-complement", "type": "effect", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "P(A) rises from 0.20 to 0.35. What happens to P(not A)?",
+      "choices": [
+        {"text": "It falls by 0.15", "why": "It goes from 0.80 to 0.65. The sum must stay at 1."},
+        {"text": "It rises by 0.15", "why": "Then the two would add to more than 1."},
+        {"text": "It stays the same", "why": "If one side grows, the other has to shrink to keep the sum at 1."},
+        {"text": "It falls by 0.35", "why": "0.35 is the new P(A), not how much it changed."}
+      ],
+      "answer": 0, "check": "0.35-0.20", "intuition": "A and not-A are a seesaw that always sums to 1."
+    },
+    {
+      "id": "p-addition-1", "concept": "p-addition", "type": "choice", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "You roll one die. Which two events are disjoint?",
+      "choices": [
+        {"text": "Rolling a 2; rolling a 5", "why": "One roll cannot be both 2 and 5."},
+        {"text": "Rolling even; rolling above 3", "why": "A 4 or a 6 does both."},
+        {"text": "Rolling a 6; rolling even", "why": "6 is even, so a 6 does both."},
+        {"text": "Rolling odd; rolling below 4", "why": "A 1 or a 3 does both."}
+      ],
+      "answer": 0, "intuition": "Look for one result that does both. If there is none, they are disjoint."
+    },
+    {
+      "id": "p-addition-2", "concept": "p-addition", "type": "choice", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "Tomorrow a stock has a 20% chance of rising more than 1% and a 15% chance of falling more than 1%. What is the chance of a move bigger than 1% either way?",
+      "choices": [
+        {"text": "35%", "why": "It can't do both, so add: 20 + 15 = 35."},
+        {"text": "3%", "why": "That multiplies the two. Multiplying is for \"and\", not \"or\"."},
+        {"text": "5%", "why": "That subtracts them. Either move counts, so the chances add up."},
+        {"text": "65%", "why": "That is the chance of no big move."}
+      ],
+      "answer": 0, "check": "20+15", "intuition": "\"Or\" with no overlap means add."
+    },
+    {
+      "id": "p-addition-3", "concept": "p-addition", "type": "choice", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "P(A) = 0.5, P(B) = 0.4, and P(A and B) = 0.2. What is P(A or B)?",
+      "choices": [
+        {"text": "0.7", "why": "0.5 + 0.4 = 0.9 counts the overlap twice, so take away 0.2 once."},
+        {"text": "0.9", "why": "That counts the 0.2 overlap twice."},
+        {"text": "0.5", "why": "That takes the overlap away twice. It should still count once."},
+        {"text": "0.2", "why": "That is the chance of both, not of at least one."}
+      ],
+      "answer": 0, "check": "0.5+0.4-0.2", "intuition": "Add both, then remove the double count once."
+    },
+    {
+      "id": "p-addition-4", "concept": "p-addition", "type": "flaw", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "\"Stock X has a 40% chance of rising and stock Y has a 70% chance, so there's a 110% chance at least one rises.\" What went wrong?",
+      "choices": [
+        {"text": "Days when both rise were counted twice", "why": "The events overlap, so the chance of both must be subtracted once."},
+        {"text": "The chances should have been averaged", "why": "Averaging gives 55%, below Y's own 70%. \"At least one\" can't be less likely than Y alone."},
+        {"text": "At least one rising is certain, so it is 100%", "why": "Both can fail to rise, so it need not be certain."},
+        {"text": "Only the larger chance should be used", "why": "70% ignores days when X rises and Y does not."}
+      ],
+      "answer": 0, "intuition": "A total above 100% is a sign of overlap."
+    },
+    {
+      "id": "p-addition-5", "concept": "p-addition", "type": "bigger", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "A and B are any two events. How does P(A or B) compare with P(A)?",
+      "choices": [
+        {"text": "It is never smaller", "why": "Every time A happens, \"A or B\" happens too. B can only add more."},
+        {"text": "It is never larger", "why": "That describes \"A and B\", which adds a requirement."},
+        {"text": "It can be larger or smaller", "why": "It can't be smaller, because A alone already satisfies \"A or B\"."}
+      ],
+      "answer": 0, "intuition": "\"Or\" widens the net. \"And\" narrows it."
+    },
+    {
+      "id": "p-independence-1", "concept": "p-independence", "type": "choice", "difficulty": 1, "source": "gamblers-fallacy",
+      "stem": "A fair coin has landed heads 5 times in a row. What is the chance the next flip is heads?",
+      "choices": [
+        {"text": "1/2", "why": "The coin has no memory. Each flip is independent."},
+        {"text": "1/64", "why": "That is the chance of 6 heads in a row before you start. Five have already happened."},
+        {"text": "Less than 1/2, since tails is due", "why": "This is the gambler's fallacy. Past flips don't change the next one."},
+        {"text": "More than 1/2, since heads is hot", "why": "We were told the coin is fair, so a streak doesn't change its odds."}
+      ],
+      "answer": 0, "check": "1/2", "intuition": "The coin doesn't know its own history."
+    },
+    {
+      "id": "p-independence-2", "concept": "p-independence", "type": "choice", "difficulty": 1, "source": "openintro-2.1",
+      "stem": "Two independent trades have win chances of 60% and 50%. What is the chance that both win?",
+      "choices": [
+        {"text": "30%", "why": "Independent events multiply: 0.6 × 0.5 = 0.30."},
+        {"text": "55%", "why": "That is the average. Both winning is harder than either one alone."},
+        {"text": "50%", "why": "That is the second trade alone. The first has to win as well."},
+        {"text": "80%", "why": "That is the chance that at least one wins."}
+      ],
+      "answer": 0, "check": "60*0.5", "intuition": "Half of 60% is 30%: each \"and\" takes a slice of what's left."
+    },
+    {
+      "id": "p-independence-3", "concept": "p-independence", "type": "true-false", "difficulty": 3, "source": "openintro-2.1",
+      "stem": "A and B each have a chance above 0 and are disjoint. That makes them independent.",
+      "choices": [
+        {"text": "True", "why": "If A happens, B becomes impossible, so A tells you a lot about B."},
+        {"text": "False", "why": "Knowing A happened tells you B did not. That is strong information, so they are not independent."}
+      ],
+      "answer": 1, "intuition": "Disjoint means they block each other. Independent means they ignore each other."
+    },
+    {
+      "id": "p-independence-4", "concept": "p-independence", "type": "flaw", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "\"Two bank stocks each have a 10% chance of crashing this year, so the chance both crash is only 1%.\" What is the flaw?",
+      "choices": [
+        {"text": "It assumes the crashes are independent", "why": "The same crisis can hit both banks. If one crashes, the other becomes more likely to."},
+        {"text": "It should add them to get 20%", "why": "Adding is for \"or\". Both crashing can't be more likely than one crashing."},
+        {"text": "It should average them to get 10%", "why": "10% would mean they always crash together, which we don't know either."},
+        {"text": "It multiplied wrongly, since 10% of 10% is 10%", "why": "10% of 10% is 1%. The arithmetic is fine; the assumption isn't."}
+      ],
+      "answer": 0, "intuition": "Before multiplying, ask: could one cause hit both?"
+    },
+    {
+      "id": "p-independence-5", "concept": "p-independence", "type": "choice", "difficulty": 2, "source": "openintro-2.1",
+      "stem": "A plan needs three independent things to go right, each with a 1/2 chance. What is the chance they all do?",
+      "choices": [
+        {"text": "1/8", "why": "1/2 × 1/2 × 1/2 = 1/8."},
+        {"text": "1/6", "why": "That multiplies 1/2 by 1/3. Multiply the three halves instead."},
+        {"text": "1/2", "why": "That is one step on its own. Each extra step cuts the chance."},
+        {"text": "7/8", "why": "That is the chance at least one goes wrong."}
+      ],
+      "answer": 0, "check": "0.5**3", "intuition": "Plans with many \"ands\" fail more often than they feel like they will."
+    },
+    {
+      "id": "p-independence-6", "concept": "p-independence", "type": "choice", "difficulty": 1, "source": "gamblers-fallacy",
+      "stem": "The spins of a fair roulette wheel are independent. Which statement is the gambler's fallacy?",
+      "choices": [
+        {"text": "Black came up 8 times, so red is due", "why": "Past spins don't affect the next one, so nothing is ever due."},
+        {"text": "Black came up 8 times, which is unusual", "why": "This is true. A run of 8 really is rare."},
+        {"text": "Red is as likely now as on the first spin", "why": "This is correct. It is what independence means."},
+        {"text": "Over many spins, red's share settles down", "why": "This is the law of large numbers, and it is true."}
+      ],
+      "answer": 0, "intuition": "Long-run balance comes from more spins, not from payback."
+    },
+    {
+      "id": "p-counting-1", "concept": "p-counting", "type": "choice", "difficulty": 1, "source": "grinstead-3.1",
+      "stem": "You have 3 rules for when to buy and 4 rules for when to sell. How many buy-and-sell pairings can you build?",
+      "choices": [
+        {"text": "12", "why": "Each of the 3 buy rules goes with any of 4 sell rules: 3 × 4 = 12."},
+        {"text": "7", "why": "That adds them. 7 is the number of rules, not of pairings."},
+        {"text": "24", "why": "That counts each pairing twice. Buy and sell are already separate roles."},
+        {"text": "81", "why": "That is 3 × 3 × 3 × 3. There are 2 steps here, not 4."}
+      ],
+      "answer": 0, "check": "3*4", "intuition": "One choice, then another: multiply."
+    },
+    {
+      "id": "p-counting-2", "concept": "p-counting", "type": "choice", "difficulty": 1, "source": "grinstead-3.1",
+      "stem": "In how many orders can you place 4 different trades, one after another?",
+      "choices": [
+        {"text": "24", "why": "4 options first, then 3, then 2, then 1: 4! = 24."},
+        {"text": "16", "why": "That is 4 × 4. Once a trade is placed, it can't be placed again."},
+        {"text": "10", "why": "That is 4 + 3 + 2 + 1. The steps multiply instead."},
+        {"text": "4", "why": "That only counts which trade goes first."}
+      ],
+      "answer": 0, "check": "4*3*2*1", "intuition": "Each pick leaves one fewer option for the next."
+    },
+    {
+      "id": "p-counting-3", "concept": "p-counting", "type": "choice", "difficulty": 2, "source": "grinstead-3.1",
+      "stem": "Five funds compete, with no ties. How many ways can first and second place turn out?",
+      "choices": [
+        {"text": "20", "why": "5 options for first, then 4 left for second: 5 × 4 = 20."},
+        {"text": "25", "why": "That lets one fund take both places."},
+        {"text": "10", "why": "That ignores order. A first and B second differs from B first and A second."},
+        {"text": "9", "why": "That adds 5 + 4. Steps multiply."}
+      ],
+      "answer": 0, "check": "5*4", "intuition": "Different places mean order matters."
+    },
+    {
+      "id": "p-counting-4", "concept": "p-counting", "type": "choice", "difficulty": 2, "source": "grinstead-3.1",
+      "stem": "A trading rule has 3 settings, and each can take 10 values. How many versions of the rule are there?",
+      "choices": [
+        {"text": "1,000", "why": "10 × 10 × 10 = 1,000."},
+        {"text": "30", "why": "That adds 10 three times. Each setting multiplies the total."},
+        {"text": "100", "why": "That covers only two of the settings."},
+        {"text": "720", "why": "That is 10 × 9 × 8, which stops two settings from sharing a value."}
+      ],
+      "answer": 0, "check": "10**3", "intuition": "Try 1,000 versions and the best one may just be lucky."
+    },
+    {
+      "id": "p-counting-5", "concept": "p-counting", "type": "effect", "difficulty": 2, "source": "grinstead-3.1",
+      "stem": "You are arranging 5 different items in a row, then add a sixth. What happens to the number of possible orders?",
+      "choices": [
+        {"text": "It is multiplied by 6", "why": "6! = 6 × 5!, so the count goes from 120 to 720."},
+        {"text": "It goes up by 6", "why": "Extra items multiply the count. They don't add to it."},
+        {"text": "It doubles", "why": "The new item can go in any of 6 spots, not 2."},
+        {"text": "It is multiplied by 5", "why": "There are 6 spots for the new item: 4 gaps between items plus the 2 ends."}
+      ],
+      "answer": 0, "check": "720/120", "intuition": "Factorials grow explosively, because each item multiplies the total."
+    },
+    {
+      "id": "p-combinations-1", "concept": "p-combinations", "type": "choice", "difficulty": 1, "source": "grinstead-3.2",
+      "stem": "How many different pairs can you choose from 5 stocks?",
+      "choices": [
+        {"text": "10", "why": "5 × 4 = 20 ordered picks, and each pair was counted twice: 20 / 2 = 10."},
+        {"text": "20", "why": "That counts AB and BA as different pairs."},
+        {"text": "25", "why": "That lets a stock pair with itself and counts order too."},
+        {"text": "5", "why": "Each stock pairs with 4 others, so there are more pairs than that."}
+      ],
+      "answer": 0, "check": "5*4/2", "intuition": "Count in order, then divide out the repeats."
+    },
+    {
+      "id": "p-combinations-2", "concept": "p-combinations", "type": "choice", "difficulty": 1, "source": "grinstead-3.2",
+      "stem": "For which task does order NOT matter?",
+      "choices": [
+        {"text": "Picking 3 stocks to hold in equal amounts", "why": "The same 3 stocks make the same holding, however you picked them."},
+        {"text": "Ranking your 3 favorite stocks from the top", "why": "Swapping first and second changes the ranking."},
+        {"text": "Choosing the digits of a 3-digit door code", "why": "123 and 321 are different codes."},
+        {"text": "Giving out gold, silver and bronze medals", "why": "Who gets which medal matters."}
+      ],
+      "answer": 0, "intuition": "Swap two picks. If nothing changes, order doesn't matter."
+    },
+    {
+      "id": "p-combinations-3", "concept": "p-combinations", "type": "bigger", "difficulty": 3, "source": "grinstead-3.2",
+      "stem": "You have 5 stocks. Which is larger: the number of groups of 2, or the number of groups of 3?",
+      "choices": [
+        {"text": "Groups of 2", "why": "Every group of 2 leaves behind exactly one group of 3, so the counts match."},
+        {"text": "Groups of 3", "why": "Bigger groups don't mean more groups. Each group of 3 leaves out one group of 2."},
+        {"text": "They are equal", "why": "Choosing 2 to keep is the same as choosing 3 to leave out. Both give 10."}
+      ],
+      "answer": 2, "intuition": "Choosing who's in also chooses who's out."
+    },
+    {
+      "id": "p-combinations-4", "concept": "p-combinations", "type": "choice", "difficulty": 3, "source": "grinstead-3.2",
+      "stem": "You flip a fair coin 3 times, giving 8 equally likely sequences. What is the probability of exactly one head?",
+      "choices": [
+        {"text": "3/8", "why": "The head can be first, second or third: 3 sequences out of 8."},
+        {"text": "1/8", "why": "That is one particular sequence, such as HTT. There are 3 that work."},
+        {"text": "1/3", "why": "There are 8 possible sequences to divide by, not 3 flips."},
+        {"text": "1/2", "why": "That is the chance of heads on a single flip."}
+      ],
+      "answer": 0, "check": "3/8", "intuition": "Count the places the head could go."
+    },
+    {
+      "id": "p-combinations-5", "concept": "p-combinations", "type": "choice", "difficulty": 2, "source": "grinstead-3.2",
+      "stem": "You compare every pair among 10 stocks. How many pairs is that?",
+      "choices": [
+        {"text": "45", "why": "10 × 9 = 90 ordered picks, halved to 45."},
+        {"text": "90", "why": "That counts each pair twice."},
+        {"text": "100", "why": "That includes each stock paired with itself, and counts order."},
+        {"text": "20", "why": "Each stock pairs with 9 others, not just 2."}
+      ],
+      "answer": 0, "check": "10*9/2", "intuition": "Double the stocks and you get roughly four times the pairs."
+    },
+    {
+      "id": "p-combinations-6", "concept": "p-combinations", "type": "match", "difficulty": 2, "source": "grinstead-3.2",
+      "stem": "Match each term to its meaning.",
+      "pairs": [
+        {"term": "Permutation", "definition": "An arrangement where order matters"},
+        {"term": "Combination", "definition": "A selection where order doesn't matter"},
+        {"term": "Factorial", "definition": "n × (n − 1) × … × 1"},
+        {"term": "Multiplication principle", "definition": "Multiply the options at each step"}
+      ],
+      "intuition": "Does order matter? Ask that first in any counting problem."
+    }
+  ]
+}

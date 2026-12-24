@@ -1,0 +1,417 @@
+{
+  "id": "strat-1",
+  "track": "strategy",
+  "title": "Measuring performance",
+  "level": "beginner",
+  "concepts": [
+    {
+      "id": "s-return", "title": "Returns", "prerequisites": [],
+      "card": {
+        "definition": "A return is the profit or loss divided by the starting value. Compounding means each period's return applies to whatever you have by then, so returns multiply instead of adding. A trading strategy is a set of rules for what to buy and sell, and when.",
+        "example": "$100 growing to $120 is a 20% return. Another 10% on top gives $120 × 1.10 = $132, for 32% in total, not 30%.",
+        "trader": "Losses hurt more than equal-sized gains help, because the gain has to work on a smaller amount."
+      }
+    },
+    {
+      "id": "s-benchmark", "title": "Benchmarks", "prerequisites": ["s-return"],
+      "card": {
+        "definition": "A benchmark is a simple alternative you compare against, chosen in advance. It is often an index: a basket tracking a whole market. Active return is your return minus the benchmark's return.",
+        "example": "You made 9% and your benchmark made 7%. Your active return is 9 − 7 = 2 percentage points.",
+        "trader": "If a cheap index fund did just as well, the strategy added nothing for its extra effort and cost."
+      }
+    },
+    {
+      "id": "s-volatility", "title": "Volatility", "prerequisites": ["s-return"],
+      "card": {
+        "definition": "Volatility measures how widely returns spread around their average. The usual measure is the standard deviation: roughly, the typical distance from the average. If each day's return is unrelated to the others, volatility grows with the square root of time.",
+        "example": "With 1% daily volatility, 4 days have about 1% × √4 = 2% volatility, not 4%. Ups and downs partly cancel.",
+        "trader": "It tells you how big a normal bad day is, which helps you decide how much to hold."
+      }
+    },
+    {
+      "id": "s-sharpe", "title": "Sharpe ratio", "prerequisites": ["s-volatility"],
+      "card": {
+        "definition": "The risk-free rate is what you earn with practically no risk, such as on short-term government bills. Excess return is your return minus that rate. The Sharpe ratio is average excess return divided by its volatility: reward per unit of risk.",
+        "example": "Return 10%, risk-free rate 2%, volatility 16%. Sharpe ratio = (10 − 2) / 16 = 0.5. Our examples treat the risk-free rate as steady, so the strategy's own volatility can be used.",
+        "trader": "It lets you compare a calm strategy with a wild one on the same scale."
+      }
+    },
+    {
+      "id": "s-drawdown", "title": "Drawdown", "prerequisites": ["s-return"],
+      "card": {
+        "definition": "Drawdown is how far you are below your highest value so far, as a share of that high. Maximum drawdown is the deepest such drop over the whole history.",
+        "example": "An account goes $100, $150, $120, $160. The drop from $150 to $120 is 30/150 = 20%, so the maximum drawdown is 20%.",
+        "trader": "This is the pain you would have had to sit through. Many people quit at the bottom of it."
+      }
+    },
+    {
+      "id": "s-costs", "title": "Trading costs", "prerequisites": ["s-return"],
+      "card": {
+        "definition": "The bid is the best price a buyer offers now; the ask is the lowest price a seller accepts now. The gap is the bid-ask spread. A commission is a broker's fee. Slippage is the gap between the price you expected and the price you got. Turnover is how much of the portfolio gets replaced over a period.",
+        "example": "Bid $49.99, ask $50.01: the spread is $0.02. Turnover of 100% a year means replacing everything once in the year.",
+        "trader": "Every trade pays these costs, so a strategy that trades often needs a bigger edge on each trade."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "s-return-1", "concept": "s-return", "type": "choice", "difficulty": 1, "source": "rate-of-return",
+      "stem": "You buy at $50 and sell at $60. What is your return?",
+      "choices": [
+        {"text": "20%", "why": "The $10 profit divided by the $50 you started with is 20%."},
+        {"text": "10%", "why": "$10 is the profit in dollars. Divide it by the starting $50."},
+        {"text": "17%", "why": "That is about 10/60. Divide by the starting value, not the ending one."},
+        {"text": "120%", "why": "$60 is 120% of $50, but the return counts only the gain."}
+      ],
+      "answer": 0, "check": "(60-50)/50*100", "intuition": "Return is the gain over what you started with."
+    },
+    {
+      "id": "s-return-2", "concept": "s-return", "type": "choice", "difficulty": 1, "source": "rate-of-return",
+      "stem": "Your account falls 50%. What gain gets you back to where you started?",
+      "choices": [
+        {"text": "100%", "why": "$100 falls to $50, and $50 has to double to reach $100."},
+        {"text": "50%", "why": "50% of the remaining $50 is only $25, which gets you to $75."},
+        {"text": "75%", "why": "$50 plus 75% is $87.50, still short of $100."},
+        {"text": "200%", "why": "That would triple $50 to $150."}
+      ],
+      "answer": 0, "check": "(100/50-1)*100", "intuition": "The deeper the hole, the steeper the climb out."
+    },
+    {
+      "id": "s-return-3", "concept": "s-return", "type": "choice", "difficulty": 2, "source": "rate-of-return",
+      "stem": "A strategy gains 10% one month and loses 10% the next. What is the total return?",
+      "choices": [
+        {"text": "−1%", "why": "$100 grows to $110, then loses $11 and ends at $99."},
+        {"text": "0%", "why": "The 10% loss applies to $110, not $100, so it is the bigger move in dollars."},
+        {"text": "+1%", "why": "The loss works on the larger amount, so you end up below the start."},
+        {"text": "−10%", "why": "That ignores the first month's gain."}
+      ],
+      "answer": 0, "check": "(1.1*0.9-1)*100", "intuition": "Up 10 then down 10 leaves you slightly down."
+    },
+    {
+      "id": "s-return-4", "concept": "s-return", "type": "choice", "difficulty": 1, "source": "rate-of-return",
+      "stem": "A strategy earns 10% two years in a row, with all profits left in. What is the total return?",
+      "choices": [
+        {"text": "21%", "why": "$100 → $110 → $121. The second year also earns on the first year's $10."},
+        {"text": "20%", "why": "That adds the returns and misses the 10% earned on the first $10."},
+        {"text": "11%", "why": "That is the dollar gain in the second year alone."},
+        {"text": "100%", "why": "That is 10 × 10. Multiply the growth: 1.10 × 1.10."}
+      ],
+      "answer": 0, "check": "(1.1*1.1-1)*100", "intuition": "Compounding is earning on your earlier earnings."
+    },
+    {
+      "id": "s-return-5", "concept": "s-return", "type": "flaw", "difficulty": 2, "source": "rate-of-return",
+      "stem": "\"My strategy made +50%, then −50%. The average is 0%, so I broke even.\" What's wrong?",
+      "choices": [
+        {"text": "Returns multiply, so 25% was lost", "why": "$100 → $150 → $75."},
+        {"text": "Returns multiply, so 25% was gained", "why": "The loss hit the bigger amount. $150 halves to $75, not $125."},
+        {"text": "The average is really 50%, not 0%", "why": "The average of +50 and −50 is 0. The mistake is using it as the total."},
+        {"text": "Nothing, as gains and losses cancel", "why": "They don't cancel. The gain was $50 on $100, but the loss was $75 on $150."}
+      ],
+      "answer": 0, "intuition": "A 0% average can still lose money. Follow the dollars."
+    },
+    {
+      "id": "s-benchmark-1", "concept": "s-benchmark", "type": "choice", "difficulty": 1, "source": "attribution",
+      "stem": "Your strategy returned 12%. Its benchmark returned 15%. What was your active return, in percentage points?",
+      "choices": [
+        {"text": "−3", "why": "12 − 15 = −3. You made money but trailed the simple alternative."},
+        {"text": "+3", "why": "Subtract the benchmark from your return, not the other way round."},
+        {"text": "+12", "why": "That is your own return, before any comparison."},
+        {"text": "+27", "why": "That adds the two. Active return is the difference."}
+      ],
+      "answer": 0, "check": "12-15", "intuition": "Active return is yours minus theirs."
+    },
+    {
+      "id": "s-benchmark-2", "concept": "s-benchmark", "type": "choice", "difficulty": 1, "source": "attribution",
+      "stem": "A strategy buys only small US companies. Which benchmark is the fairest?",
+      "choices": [
+        {"text": "An index of small US companies", "why": "It covers the same kind of investment, so any gap reflects the strategy's choices."},
+        {"text": "An index of large US companies", "why": "Small and large companies can do very differently, so the gap would mix size with skill."},
+        {"text": "Whichever index did worst that year", "why": "Picking the comparison afterwards guarantees a flattering result."},
+        {"text": "The interest on a savings account", "why": "It carries far less risk than small companies, so beating it says little about the strategy."}
+      ],
+      "answer": 0, "intuition": "Compare with what you'd have held if you didn't have the strategy."
+    },
+    {
+      "id": "s-benchmark-3", "concept": "s-benchmark", "type": "chart", "difficulty": 1, "source": "attribution",
+      "stem": "Both lines start at $100. What does the chart show about the strategy?",
+      "chart": {
+        "alt": "Line chart. The strategy rises from 100 to 120 dollars. The benchmark rises from 100 to 130 dollars.",
+        "series": [
+          {"name": "Strategy", "values": [100, 104, 109, 112, 117, 120]},
+          {"name": "Benchmark", "values": [100, 107, 111, 119, 124, 130]}
+        ]
+      },
+      "choices": [
+        {"text": "It made money but trailed its benchmark", "why": "It gained 20% while the benchmark gained 30%."},
+        {"text": "It made money and beat its benchmark", "why": "It did make money, but its line ends at 120, below 130."},
+        {"text": "It lost money and trailed its benchmark", "why": "It trailed, but it still grew from 100 to 120."},
+        {"text": "It lost money but beat its benchmark", "why": "It is the other way round on both counts."}
+      ],
+      "answer": 0, "intuition": "Rising isn't enough. Ask: rising compared with what?"
+    },
+    {
+      "id": "s-benchmark-4", "concept": "s-benchmark", "type": "flaw", "difficulty": 2, "source": "attribution",
+      "stem": "\"This strategy buys US stocks and returned 20% last year, so its manager must be skilled.\" What is the biggest gap in this argument?",
+      "choices": [
+        {"text": "We don't know what US stocks did overall", "why": "If the whole market rose 25%, then 20% was a poor result."},
+        {"text": "A return of 20% is too small to matter", "why": "Whether 20% is good depends on the alternative, not on its size alone."},
+        {"text": "Skilled managers don't buy US stocks", "why": "What they buy doesn't settle whether they are skilled."},
+        {"text": "Returns should be quoted in dollars", "why": "Percentages are the right way to compare accounts of different sizes."}
+      ],
+      "answer": 0, "intuition": "A rising market lifts skilled and unskilled managers alike."
+    },
+    {
+      "id": "s-benchmark-5", "concept": "s-benchmark", "type": "true-false", "difficulty": 2, "source": "attribution",
+      "stem": "A strategy that loses money can still have a positive active return.",
+      "choices": [
+        {"text": "True", "why": "If you lose 4% while the benchmark loses 10%, your active return is −4 − (−10) = +6 points."},
+        {"text": "False", "why": "Active return is relative. Losing less than the benchmark makes it positive."}
+      ],
+      "answer": 0, "intuition": "Active return measures the gap, not whether you got richer."
+    },
+    {
+      "id": "s-volatility-1", "concept": "s-volatility", "type": "bigger", "difficulty": 1, "source": "volatility",
+      "stem": "Which set of monthly returns has the higher volatility?",
+      "choices": [
+        {"text": "1%, 2%, 1%, 2%", "why": "These stay within half a point of their 1.5% average."},
+        {"text": "6%, −3%, 6%, −3%", "why": "These also average 1.5%, but each one is 4.5 points away from it."},
+        {"text": "They are equal", "why": "Their averages are equal. Volatility is about the spread around the average."}
+      ],
+      "answer": 1, "intuition": "Same average, bumpier ride: higher volatility."
+    },
+    {
+      "id": "s-volatility-2", "concept": "s-volatility", "type": "choice", "difficulty": 2, "source": "volatility",
+      "stem": "Daily volatility is 1% and each day is unrelated to the others. What is the volatility over 25 days?",
+      "choices": [
+        {"text": "5%", "why": "Multiply by the square root of time: 1% × √25 = 5%."},
+        {"text": "25%", "why": "That would need every day to move the same way. Ups and downs partly cancel."},
+        {"text": "1%", "why": "That is one day. Uncertainty builds over a longer period."},
+        {"text": "0.2%", "why": "That divides by √25. More days means more spread, not less."}
+      ],
+      "answer": 0, "check": "Math.sqrt(25)*1", "intuition": "Volatility grows with the square root of time."
+    },
+    {
+      "id": "s-volatility-3", "concept": "s-volatility", "type": "chart", "difficulty": 1, "source": "volatility",
+      "stem": "Both strategies start and end at the same value. Which one had the higher volatility?",
+      "chart": {
+        "alt": "Line chart. Strategy A climbs steadily from 100 to 112. Strategy B swings up and down between 94 and 118 and also ends at 112.",
+        "series": [
+          {"name": "Strategy A", "values": [100, 102, 104, 106, 108, 110, 112]},
+          {"name": "Strategy B", "values": [100, 113, 96, 115, 94, 118, 112]}
+        ]
+      },
+      "choices": [
+        {"text": "Strategy A", "why": "A climbs in small, steady steps, so its returns barely vary."},
+        {"text": "Strategy B", "why": "B swings sharply up and down, so its returns vary a lot."},
+        {"text": "They are equal", "why": "They end in the same place, but the paths there are very different."}
+      ],
+      "answer": 1, "intuition": "The endpoints show the return. The path shows the volatility."
+    },
+    {
+      "id": "s-volatility-4", "concept": "s-volatility", "type": "true-false", "difficulty": 1, "source": "volatility",
+      "stem": "High volatility means the price is falling.",
+      "choices": [
+        {"text": "True", "why": "Volatility measures the size of moves, not their direction. Big gains raise it too."},
+        {"text": "False", "why": "It measures how much returns vary. A price can be volatile while it climbs."}
+      ],
+      "answer": 1, "intuition": "Volatility is how much, not which way."
+    },
+    {
+      "id": "s-volatility-5", "concept": "s-volatility", "type": "effect", "difficulty": 2, "source": "volatility",
+      "stem": "Each day's return is unrelated to the others. You hold for 4 times as long. What happens to the volatility of your total return?",
+      "choices": [
+        {"text": "It doubles", "why": "It scales with the square root of time, and √4 = 2."},
+        {"text": "It quadruples", "why": "That would be true only if the moves never cancelled each other."},
+        {"text": "It stays the same", "why": "More days means more room for the total to wander."},
+        {"text": "It halves", "why": "The spread of the average daily return halves, but the spread of the total grows."}
+      ],
+      "answer": 0, "intuition": "Four times the time, twice the volatility."
+    },
+    {
+      "id": "s-sharpe-1", "concept": "s-sharpe", "type": "choice", "difficulty": 1, "source": "sharpe-1994",
+      "stem": "A strategy returns 12% with 16% volatility. The risk-free rate is 4%. What is its Sharpe ratio?",
+      "choices": [
+        {"text": "0.5", "why": "(12 − 4) / 16 = 8 / 16 = 0.5."},
+        {"text": "0.75", "why": "That is 12 / 16. Subtract the risk-free rate first."},
+        {"text": "2", "why": "That is 16 / 8, which is upside down. Reward goes on top."},
+        {"text": "1", "why": "That adds the 4% instead of subtracting it: 16 / 16."}
+      ],
+      "answer": 0, "check": "(12-4)/16", "intuition": "Take off the free return, then divide by the bumps."
+    },
+    {
+      "id": "s-sharpe-2", "concept": "s-sharpe", "type": "bigger", "difficulty": 1, "source": "sharpe-1994",
+      "stem": "Which strategy has the higher Sharpe ratio?",
+      "choices": [
+        {"text": "10% excess return, 20% volatility", "why": "10 / 20 = 0.5. It earns more, but takes much more risk to do it."},
+        {"text": "6% excess return, 8% volatility", "why": "6 / 8 = 0.75, which is more reward per unit of risk."},
+        {"text": "They are equal", "why": "Divide each one: 0.5 against 0.75."}
+      ],
+      "answer": 1, "intuition": "A bigger return isn't a better deal if the risk grows faster."
+    },
+    {
+      "id": "s-sharpe-3", "concept": "s-sharpe", "type": "effect", "difficulty": 3, "source": "sharpe-1994",
+      "stem": "You double every position by borrowing at the risk-free rate, with no other costs. What happens to the Sharpe ratio?",
+      "choices": [
+        {"text": "It stays the same", "why": "Excess return and volatility both double, so the ratio doesn't change."},
+        {"text": "It doubles", "why": "Excess return doubles, but so does volatility."},
+        {"text": "It halves", "why": "Volatility doubles, but so does excess return."},
+        {"text": "It falls to zero", "why": "Paying the risk-free rate on the loan is already built into excess return."}
+      ],
+      "answer": 0, "intuition": "Borrowing scales up risk and reward together. It doesn't create skill."
+    },
+    {
+      "id": "s-sharpe-4", "concept": "s-sharpe", "type": "effect", "difficulty": 2, "source": "sharpe-1994",
+      "stem": "The risk-free rate rises from 2% to 4%. A strategy's return and volatility don't change. What happens to its Sharpe ratio?",
+      "choices": [
+        {"text": "It falls", "why": "Excess return shrinks by 2 points while the risk stays the same."},
+        {"text": "It rises", "why": "The rate is subtracted from the return, so a higher rate lowers the ratio."},
+        {"text": "It stays the same", "why": "The return is unchanged, but the excess return is smaller."}
+      ],
+      "answer": 0, "intuition": "When safe money pays more, risky money has more to prove."
+    },
+    {
+      "id": "s-sharpe-5", "concept": "s-sharpe", "type": "choice", "difficulty": 3, "source": "sharpe-1994",
+      "stem": "A Sharpe ratio measured on quarterly returns is 0.4. If quarters are unrelated and you ignore compounding, what is the yearly Sharpe ratio?",
+      "choices": [
+        {"text": "0.8", "why": "Over 4 quarters excess return grows 4 times and volatility √4 = 2 times, so the ratio doubles."},
+        {"text": "1.6", "why": "That multiplies by 4 and forgets that volatility grows too."},
+        {"text": "0.4", "why": "The Sharpe ratio depends on the period it is measured over."},
+        {"text": "0.2", "why": "That divides by 2. Reward grows faster than risk over time, so the ratio rises."}
+      ],
+      "answer": 0, "check": "0.4*Math.sqrt(4)", "intuition": "Check the period before comparing two Sharpe ratios."
+    },
+    {
+      "id": "s-sharpe-6", "concept": "s-sharpe", "type": "flaw", "difficulty": 3, "source": "sharpe-1994",
+      "stem": "\"Strategy X has a higher Sharpe ratio than Y, so X is always the better one to add to my portfolio.\" What does this overlook?",
+      "choices": [
+        {"text": "How each moves with what I already own", "why": "If X just copies my current holdings, Y may reduce my total risk more."},
+        {"text": "That a lower Sharpe ratio is better", "why": "Higher means more reward per unit of risk, so higher is better on its own."},
+        {"text": "That the ratio leaves out volatility", "why": "Volatility is the bottom half of the ratio."},
+        {"text": "That the ratio leaves out returns", "why": "Excess return is the top half of the ratio."}
+      ],
+      "answer": 0, "intuition": "Sharpe rates a strategy alone. Your portfolio cares how it fits."
+    },
+    {
+      "id": "s-drawdown-1", "concept": "s-drawdown", "type": "choice", "difficulty": 1, "source": "drawdown",
+      "stem": "Your account peaked at $200 and is now at $150. What is the drawdown?",
+      "choices": [
+        {"text": "25%", "why": "The $50 drop divided by the $200 peak is 25%."},
+        {"text": "33%", "why": "That divides by $150. Drawdown is measured from the peak."},
+        {"text": "50%", "why": "The drop is 50 dollars, not 50 percent."},
+        {"text": "75%", "why": "That is the share you still have, not the share you lost."}
+      ],
+      "answer": 0, "check": "(200-150)/200*100", "intuition": "Drawdown always looks down from the peak."
+    },
+    {
+      "id": "s-drawdown-2", "concept": "s-drawdown", "type": "chart", "difficulty": 2, "source": "drawdown",
+      "stem": "What is this account's maximum drawdown?",
+      "chart": {
+        "alt": "Line chart of account value: 100, 120, 90, 110, 130 dollars.",
+        "series": [{"name": "Account value", "values": [100, 120, 90, 110, 130]}]
+      },
+      "choices": [
+        {"text": "25%", "why": "From the $120 peak to $90 is 30/120 = 25%."},
+        {"text": "10%", "why": "That measures $90 against the $100 start. Use the highest point before the drop."},
+        {"text": "30%", "why": "The drop is 30 dollars. As a share of the $120 peak it is 25%."},
+        {"text": "0%", "why": "Ending at a new high doesn't erase the earlier drop."}
+      ],
+      "answer": 0, "check": "(120-90)/120*100", "intuition": "Find the worst slide from a high to the low that follows."
+    },
+    {
+      "id": "s-drawdown-3", "concept": "s-drawdown", "type": "choice", "difficulty": 2, "source": "drawdown",
+      "stem": "A strategy is in a 20% drawdown. What gain gets it back to its peak?",
+      "choices": [
+        {"text": "25%", "why": "$100 fell to $80. Getting back needs $20 on $80, which is 25%."},
+        {"text": "20%", "why": "20% of $80 is only $16, which gets you to $96."},
+        {"text": "80%", "why": "80% is what is left. It takes far less than that to recover."},
+        {"text": "40%", "why": "$80 plus 40% is $112, which is past the peak."}
+      ],
+      "answer": 0, "check": "20/80*100", "intuition": "Recovery always takes a bigger percentage than the fall."
+    },
+    {
+      "id": "s-drawdown-4", "concept": "s-drawdown", "type": "true-false", "difficulty": 2, "source": "drawdown",
+      "stem": "A strategy that is at a new all-time high today must have a maximum drawdown of 0%.",
+      "choices": [
+        {"text": "True", "why": "Its current drawdown is 0%, but maximum drawdown remembers the worst past drop."},
+        {"text": "False", "why": "Only the current drawdown is 0%. The maximum covers the whole history."}
+      ],
+      "answer": 1, "intuition": "Current drawdown resets at a new high. Maximum drawdown never forgets."
+    },
+    {
+      "id": "s-drawdown-5", "concept": "s-drawdown", "type": "effect", "difficulty": 2, "source": "drawdown",
+      "stem": "You keep a strategy's full history and add another year to it. What can happen to its maximum drawdown?",
+      "choices": [
+        {"text": "It can only stay the same or get deeper", "why": "The old worst drop is still in the record. New data can only match or beat it."},
+        {"text": "It can only stay the same or get shallower", "why": "A good year doesn't remove the old worst drop."},
+        {"text": "It can move either way, like an average", "why": "It is a worst case, not an average, so good data can't dilute it."},
+        {"text": "It always gets deeper with more data", "why": "Only a new, worse drop would deepen it."}
+      ],
+      "answer": 0, "intuition": "Longer records tend to show deeper drawdowns, so compare equal lengths."
+    },
+    {
+      "id": "s-costs-1", "concept": "s-costs", "type": "choice", "difficulty": 1, "source": "bid-ask",
+      "stem": "The bid is $99 and the ask is $101. You buy one share now and sell it straight away. Prices don't move. What happens?",
+      "choices": [
+        {"text": "You lose $2", "why": "You buy at the $101 ask and sell at the $99 bid."},
+        {"text": "You lose $1", "why": "That is the cost of one side, measured from the middle price. You paid it twice."},
+        {"text": "You break even", "why": "You can't buy and sell at the same price here. You cross the spread."},
+        {"text": "You gain $2", "why": "The seller at the ask and the buyer at the bid earn that gap, not you."}
+      ],
+      "answer": 0, "intuition": "Buy high at the ask, sell low at the bid: hurry costs the spread."
+    },
+    {
+      "id": "s-costs-2", "concept": "s-costs", "type": "choice", "difficulty": 2, "source": "turnover",
+      "stem": "Trading costs you 0.1% of every dollar traded. In a year you trade 20 times your portfolio's value. How much of your portfolio do costs eat?",
+      "choices": [
+        {"text": "2%", "why": "20 × 0.1% = 2% of the portfolio."},
+        {"text": "0.1%", "why": "That is the cost of trading the portfolio's value once."},
+        {"text": "0.2%", "why": "That is 2 times 0.1%. You traded 20 times."},
+        {"text": "20%", "why": "That would need a cost of 1% per dollar traded."}
+      ],
+      "answer": 0, "check": "20*0.1", "intuition": "Small cost × lots of trading = big cost."
+    },
+    {
+      "id": "s-costs-3", "concept": "s-costs", "type": "choice", "difficulty": 1, "source": "slippage",
+      "stem": "You expected to buy 1,000 shares at $50.00 but paid $50.10. How much did slippage cost?",
+      "choices": [
+        {"text": "$100", "why": "$0.10 extra on each of 1,000 shares is $100."},
+        {"text": "$10", "why": "$0.10 × 1,000 is 100, not 10."},
+        {"text": "$1,000", "why": "That would be $1 extra per share."},
+        {"text": "$0.10", "why": "That is the slippage on one share. You bought 1,000."}
+      ],
+      "answer": 0, "check": "0.10*1000", "intuition": "Pennies per share turn into dollars at size."
+    },
+    {
+      "id": "s-costs-4", "concept": "s-costs", "type": "bigger", "difficulty": 1, "source": "bid-ask",
+      "stem": "Which strategy leaves you with more?",
+      "choices": [
+        {"text": "10% before costs, 6% in costs", "why": "10 − 6 leaves 4%."},
+        {"text": "7% before costs, 1% in costs", "why": "7 − 1 leaves 6%, even though it looked worse before costs."},
+        {"text": "They are equal", "why": "After costs it is 4% against 6%."}
+      ],
+      "answer": 1, "intuition": "You keep what's left after costs, so judge that."
+    },
+    {
+      "id": "s-costs-5", "concept": "s-costs", "type": "flaw", "difficulty": 2, "source": "bid-ask",
+      "stem": "\"Each trade makes 0.05% on average before costs, and costs are 0.08%. I'll trade more often to make up for it.\" What's the flaw?",
+      "choices": [
+        {"text": "Each trade loses, so more trades lose more", "why": "0.05 − 0.08 = −0.03% per trade. More trades only repeat the loss."},
+        {"text": "Costs shrink to zero with enough trades", "why": "Costs are paid on every trade, so they grow with trading."},
+        {"text": "The average profit improves with more trades", "why": "Repeating a trade doesn't raise its average. It just makes that average show."},
+        {"text": "Costs matter only when a trade loses", "why": "Costs are paid on winners and losers alike."}
+      ],
+      "answer": 0, "intuition": "You can't make up a loss per trade with volume."
+    },
+    {
+      "id": "s-costs-6", "concept": "s-costs", "type": "match", "difficulty": 1, "source": "bid-ask",
+      "stem": "Match each term to its meaning.",
+      "pairs": [
+        {"term": "Bid", "definition": "Best price a buyer offers now"},
+        {"term": "Ask", "definition": "Lowest price a seller accepts now"},
+        {"term": "Slippage", "definition": "Gap between expected and actual price"},
+        {"term": "Turnover", "definition": "How much of the portfolio gets replaced"}
+      ],
+      "intuition": "Sell at the bid, buy at the ask."
+    }
+  ]
+}
