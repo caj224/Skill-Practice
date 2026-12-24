@@ -71,18 +71,19 @@ export function check({ tracks, units, variants = [], terms, sources, reviews })
     return set;
   };
   const matchers = terms.map((t) => {
-    if (!byId.has(t.concept)) err(t.id, `unknown concept ${t.concept}`);
     return { ...t, res: t.match.map((m) => new RegExp(m, "i")) };
   });
   const checkTerms = (id, concept, strings) => {
     const ok = known(concept);
     for (const t of matchers) {
-      if (!ok.has(t.concept) && strings.some((s) => t.res.some((r) => r.test(s)))) err(id, `uses "${t.term}" before it is introduced`);
+      if (![t.concept, ...(t.also ?? [])].some((c) => ok.has(c)) && strings.some((s) => t.res.some((r) => r.test(s)))) err(id, `uses "${t.term}" before it is introduced`);
     }
   };
-  for (const t of matchers) {
-    const card = byId.get(t.concept)?.card;
-    if (card && !t.res.some((r) => r.test(Object.values(card).join(" ")))) err(t.id, "not on its concept's card");
+  // `also` lists other concepts whose cards define the same term from scratch.
+  for (const t of matchers) for (const id of [t.concept, ...(t.also ?? [])]) {
+    const card = byId.get(id)?.card;
+    if (!card) err(t.id, `unknown concept ${id}`);
+    else if ( !t.res.some((r) => r.test(Object.values(card).join(" ")))) err(t.id, "not on its concept's card");
   }
   for (const c of concepts) checkTerms(c.id, c.id, [c.title, ...Object.values(c.card)]);
 
@@ -127,6 +128,7 @@ export function check({ tracks, units, variants = [], terms, sources, reviews })
       }
     }
     if (q.type === "chart" && !(q.chart?.alt && q.chart.series?.length)) err(q.id, "chart is missing data or alt text");
+    if (q.chart?.kind === "bars" && q.chart.labels?.length !== q.chart.series[0].values.length) err(q.id, "chart labels don't match its bars");
     if (q.chart) for (const s of q.chart.series) if (s.values.length !== q.chart.series[0].values.length) err(q.id, "chart series differ in length");
 
     checkTerms(q.id, q.concept, strings);

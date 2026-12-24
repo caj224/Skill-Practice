@@ -10,9 +10,37 @@ function place(values, i, px, py) {
   return { x: px + (next > v ? -8 : 8), y: py - 5, textAnchor: next > v ? "end" : "start" };
 }
 
+// Chances as labelled bars, one per possible value.
+function Bars({ chart }) {
+  const [{ name, values }] = chart.series;
+  const base = H - 24, top = Math.max(...values), slot = (W - 16) / values.length;
+  return (
+    <figure className="chart">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chart.alt}>
+        <line x1="8" x2={W - 8} y1={base} y2={base} className="grid" />
+        {values.map((v, i) => {
+          const h = ((base - T - 4) * v) / top, mid = 8 + slot * (i + 0.5);
+          return (
+            <g key={i}>
+              <rect x={mid - slot * 0.35} width={slot * 0.7} y={base - h} height={h} rx="3" className="column" />
+              <text className="value" x={mid} y={base - h - 6} textAnchor="middle">{v}%</text>
+              <text className="value" x={mid} y={H - 7} textAnchor="middle">{chart.labels[i]}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption>{name}</figcaption>
+    </figure>
+  );
+}
+
+export default function Chart({ chart }) {
+  return chart.kind === "bars" ? <Bars chart={chart} /> : <Lines chart={chart} />;
+}
+
 // Small line chart. Series differ by dash as well as color; a single series
 // gets its values printed so the question can be answered by reading it.
-export default function Chart({ chart }) {
+function Lines({ chart }) {
   const all = chart.series.flatMap((s) => s.values);
   const lo = Math.floor(Math.min(...all) / 10) * 10, hi = Math.ceil(Math.max(...all) / 10) * 10;
   const x = (i, n) => L + 8 + (i * (W - L - R - 16)) / (n - 1);

@@ -75,6 +75,7 @@ button:disabled { cursor: default; color: inherit; }
 .series polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
 .s0 polyline { stroke: var(--accent); }
 .s1 polyline { stroke: var(--second); stroke-dasharray: 6 4; }
+.column { fill: var(--accent); }
 .s0 circle { fill: var(--accent); }
 figcaption { display: flex; justify-content: center; gap: 20px; font-size: .9rem; }
 figcaption span { display: flex; align-items: center; gap: 6px; }
