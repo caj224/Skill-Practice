@@ -1,0 +1,30 @@
+# Plan
+
+## Milestones
+1. **Done:** session loop, saved progress, first units of Probability and Strategy evaluation
+2. Spaced repetition, unit mastery locks, test-out, pre-generated number variants
+3. Vocabulary deck, vocab-only mode, progress view
+4. Remaining beginner units, one track at a time
+5. Intermediate and advanced units, in batches
+
+## Decisions
+- Concepts inside a unit open after 3 of the last 4 answers are correct. Units will need
+  mastery: 85% over 10+ attempts on 3+ days. Testing out skips the 3 days.
+- Number variants are generated ahead of time and checked in code, never at run time.
+- Crypto (track 11) covers perps, general DEX ideas and cryptography basics (hashing,
+  keys, RSA, signatures). No liquidity-provider material.
+
+## Skill tree
+| Track | Units | Opens after |
+|---|---|---|
+| 1. Probability | Chance and counting; conditional and Bayes; expected value and variance; distributions | Open at start |
+| 10. Strategy evaluation | Measuring performance; backtest flaws; validation; significance; refinement; scenarios | Open at start; significance needs Statistics and Simulation |
+| 2. Statistics | Sampling; intervals; tests and power; multiple testing | Expected value |
+| 9. Trading intuition | Edge; sizing and Kelly; market making; adverse selection | Expected value |
+| 5. Fixed income | Price and yield; duration; convexity and curve; swaps | Returns |
+| 4. Simulation | Monte Carlo; bootstrap; permutation | Sampling |
+| 3. Regression and time series | OLS; diagnostics and overfitting; autocorrelation and stationarity | Statistical tests |
+| 6. Options | Futures and payoffs; parity; Greeks; hedging | Returns, expected value |
+| 7. Volatility | Realized and implied; skew and term structure; GARCH | Greeks, autocorrelation |
+| 8. Stochastic calculus | Random walks; Brownian motion; Ito; Black-Scholes | Distributions, Greeks |
+| 11. Crypto | Cryptography basics; how DEXs work; perps and funding | Returns; perps need Futures |
