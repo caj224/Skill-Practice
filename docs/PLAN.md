@@ -7,12 +7,12 @@
 3. Vocabulary deck, vocab-only mode, fuller progress view (terms learned, what unlocks next)
 4. **In progress:** remaining beginner units, one track at a time. Added so far: conditional probability
    and Bayes, expected value and variance, common distributions, backtest flaws,
-   betting and arbitrage (3 units), linear algebra (2 units)
+   betting and arbitrage (3 units), linear algebra (2 units), statistics (3 units)
 5. Intermediate and advanced units, in batches
 
 ## Next, one at a time
 1. **Done:** units open on passing instead of mastery
-2. Statistics, beginner units: sampling, confidence intervals, tests and p-values, power, multiple testing
+2. **Done:** Statistics, beginner units: sampling, confidence intervals, tests and p-values, power, multiple testing
 3. Strategy validation: out-of-sample, walk-forward, purged cross-validation, embargo
 4. Vocab-only mode from `terms.json`, both directions, seen cards only, with its own repetition
 5. Strategy cases: a "case" type with 4 to 6 linked questions about one backtest; 5 cases
@@ -39,7 +39,7 @@
 |---|---|---|
 | 1. Probability | Chance and counting; conditional and Bayes; expected value and variance; distributions | Open at start |
 | 10. Strategy evaluation | Measuring performance; backtest flaws; validation; significance; refinement; scenarios | Open at start; significance needs Statistics and Simulation |
-| 2. Statistics | Sampling; intervals; tests and power; multiple testing | Expected value |
+| 2. Statistics | Sampling and confidence intervals; tests and p-values; power and multiple testing | Expected value |
 | 9. Trading intuition | Edge; sizing and Kelly; market making; adverse selection | Expected value |
 | 5. Fixed income | Price and yield; duration; convexity and curve; swaps | Returns |
 | 4. Simulation | Monte Carlo; bootstrap; permutation | Sampling |

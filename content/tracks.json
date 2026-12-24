@@ -2,7 +2,7 @@
   {"id": "probability", "title": "Probability", "units": ["prob-1", "prob-2", "prob-3", "prob-4"]},
   {"id": "betting", "title": "Betting and arbitrage", "units": ["bet-1", "bet-2", "bet-3"]},
   {"id": "linear-algebra", "title": "Linear algebra", "units": ["la-1", "la-2"]},
-  {"id": "statistics", "title": "Statistics", "units": []},
+  {"id": "statistics", "title": "Statistics", "units": ["stat-1", "stat-2", "stat-3"]},
   {"id": "regression", "title": "Regression and time series", "units": []},
   {"id": "simulation", "title": "Simulation and methods", "units": []},
   {"id": "fixed-income", "title": "Fixed income", "units": []},

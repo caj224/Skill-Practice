@@ -194,5 +194,45 @@
   "pca": {
     "title": "Wikipedia, Principal component analysis",
     "url": "https://en.wikipedia.org/wiki/Principal_component_analysis"
+  },
+  "sampling-bias": {
+    "title": "Wikipedia, Sampling bias",
+    "url": "https://en.wikipedia.org/wiki/Sampling_bias"
+  },
+  "standard-error": {
+    "title": "Wikipedia, Standard error",
+    "url": "https://en.wikipedia.org/wiki/Standard_error"
+  },
+  "confidence-interval": {
+    "title": "Wikipedia, Confidence interval",
+    "url": "https://en.wikipedia.org/wiki/Confidence_interval"
+  },
+  "p-value": {
+    "title": "Wikipedia, P-value",
+    "url": "https://en.wikipedia.org/wiki/P-value"
+  },
+  "p-misuse": {
+    "title": "Wikipedia, Misuse of p-values",
+    "url": "https://en.wikipedia.org/wiki/Misuse_of_p-values"
+  },
+  "type-errors": {
+    "title": "Wikipedia, Type I and type II errors",
+    "url": "https://en.wikipedia.org/wiki/Type_I_and_type_II_errors"
+  },
+  "power": {
+    "title": "Wikipedia, Power (statistics)",
+    "url": "https://en.wikipedia.org/wiki/Power_(statistics)"
+  },
+  "multiple-comparisons": {
+    "title": "Wikipedia, Multiple comparisons problem",
+    "url": "https://en.wikipedia.org/wiki/Multiple_comparisons_problem"
+  },
+  "bonferroni": {
+    "title": "Wikipedia, Bonferroni correction",
+    "url": "https://en.wikipedia.org/wiki/Bonferroni_correction"
+  },
+  "fdr": {
+    "title": "Wikipedia, False discovery rate",
+    "url": "https://en.wikipedia.org/wiki/False_discovery_rate"
   }
 }
