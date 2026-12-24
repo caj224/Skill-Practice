@@ -122,5 +122,77 @@
   "clt": {
     "title": "Wikipedia, Central limit theorem",
     "url": "https://en.wikipedia.org/wiki/Central_limit_theorem"
+  },
+  "odds": {
+    "title": "Wikipedia, Odds",
+    "url": "https://en.wikipedia.org/wiki/Odds"
+  },
+  "bookmaking": {
+    "title": "Wikipedia, Mathematics of bookmaking",
+    "url": "https://en.wikipedia.org/wiki/Mathematics_of_bookmaking"
+  },
+  "kelly": {
+    "title": "Wikipedia, Kelly criterion",
+    "url": "https://en.wikipedia.org/wiki/Kelly_criterion"
+  },
+  "longshot-bias": {
+    "title": "Wikipedia, Favourite-longshot bias",
+    "url": "https://en.wikipedia.org/wiki/Favourite-longshot_bias"
+  },
+  "prediction-market": {
+    "title": "Wikipedia, Prediction market",
+    "url": "https://en.wikipedia.org/wiki/Prediction_market"
+  },
+  "brier": {
+    "title": "Wikipedia, Brier score",
+    "url": "https://en.wikipedia.org/wiki/Brier_score"
+  },
+  "arbitrage": {
+    "title": "Wikipedia, Arbitrage",
+    "url": "https://en.wikipedia.org/wiki/Arbitrage"
+  },
+  "arbitrage-betting": {
+    "title": "Wikipedia, Arbitrage betting",
+    "url": "https://en.wikipedia.org/wiki/Arbitrage_betting"
+  },
+  "triangular": {
+    "title": "Wikipedia, Triangular arbitrage",
+    "url": "https://en.wikipedia.org/wiki/Triangular_arbitrage"
+  },
+  "one-price": {
+    "title": "Wikipedia, Law of one price",
+    "url": "https://en.wikipedia.org/wiki/Law_of_one_price"
+  },
+  "dot-product": {
+    "title": "Wikipedia, Dot product",
+    "url": "https://en.wikipedia.org/wiki/Dot_product"
+  },
+  "matrix-product": {
+    "title": "Wikipedia, Matrix multiplication",
+    "url": "https://en.wikipedia.org/wiki/Matrix_multiplication"
+  },
+  "determinant": {
+    "title": "Wikipedia, Determinant",
+    "url": "https://en.wikipedia.org/wiki/Determinant"
+  },
+  "rank": {
+    "title": "Wikipedia, Rank (linear algebra)",
+    "url": "https://en.wikipedia.org/wiki/Rank_(linear_algebra)"
+  },
+  "linear-independence": {
+    "title": "Wikipedia, Linear independence",
+    "url": "https://en.wikipedia.org/wiki/Linear_independence"
+  },
+  "eigen": {
+    "title": "Wikipedia, Eigenvalues and eigenvectors",
+    "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors"
+  },
+  "covariance-matrix": {
+    "title": "Wikipedia, Covariance matrix",
+    "url": "https://en.wikipedia.org/wiki/Covariance_matrix"
+  },
+  "pca": {
+    "title": "Wikipedia, Principal component analysis",
+    "url": "https://en.wikipedia.org/wiki/Principal_component_analysis"
   }
 }

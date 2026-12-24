@@ -208,7 +208,7 @@ describe("the real course", () => {
   it("can be mastered, locked units included, with 25 right answers a day", () => {
     const real = buildContent(loadRaw());
     let s = emptyState();
-    for (let d = 1; d <= 35; d++) s = play(real, s, 25, day(d)).state;
+    for (let d = 1; d <= real.concepts.length; d++) s = play(real, s, 25, day(d)).state;
     const stats = analyze(real, s);
     expect(real.concepts.filter((c) => !stats[c.id].mastered).map((c) => c.id)).toEqual([]);
   });

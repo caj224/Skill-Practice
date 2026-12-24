@@ -1,5 +1,7 @@
 [
   {"id": "probability", "title": "Probability", "units": ["prob-1", "prob-2", "prob-3", "prob-4"]},
+  {"id": "betting", "title": "Betting and arbitrage", "units": ["bet-1", "bet-2", "bet-3"]},
+  {"id": "linear-algebra", "title": "Linear algebra", "units": ["la-1", "la-2"]},
   {"id": "statistics", "title": "Statistics", "units": []},
   {"id": "regression", "title": "Regression and time series", "units": []},
   {"id": "simulation", "title": "Simulation and methods", "units": []},

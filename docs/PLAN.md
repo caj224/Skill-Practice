@@ -6,7 +6,8 @@
    test-out, pre-generated number variants
 3. Vocabulary deck, vocab-only mode, fuller progress view (terms learned, what unlocks next)
 4. **In progress:** remaining beginner units, one track at a time. Added so far: conditional probability
-   and Bayes, expected value and variance, common distributions, backtest flaws
+   and Bayes, expected value and variance, common distributions, backtest flaws,
+   betting and arbitrage (3 units), linear algebra (2 units)
 5. Intermediate and advanced units, in batches
 
 ## Decisions
@@ -16,6 +17,8 @@
 - Concepts inside a unit open after 3 of the last 4 answers are correct. Units will need
   mastery: 85% over 10+ attempts on 3+ days. Testing out skips the 3 days.
 - Number variants are generated ahead of time and checked in code, never at run time.
+- Difficulty follows the learner: a right answer moves a concept up a level, a miss moves it down.
+  New units need hard questions for every concept.
 - Crypto (track 11) covers perps, general DEX ideas and cryptography basics (hashing,
   keys, RSA, signatures). No liquidity-provider material.
 
@@ -32,4 +35,6 @@
 | 6. Options | Futures and payoffs; parity; Greeks; hedging | Returns, expected value |
 | 7. Volatility | Realized and implied; skew and term structure; GARCH | Greeks, autocorrelation |
 | 8. Stochastic calculus | Random walks; Brownian motion; Ito; Black-Scholes | Distributions, Greeks |
+| 12. Betting and arbitrage | Odds and edge; prediction markets; arbitrage | Open at start |
+| 13. Linear algebra | Vectors and matrices; covariance, eigenvectors and PCA | Open at start |
 | 11. Crypto | Cryptography basics; how DEXs work; perps and funding | Returns; perps need Futures |
