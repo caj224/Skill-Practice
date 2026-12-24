@@ -1,6 +1,6 @@
 import { hashOf } from "./load-content.mjs";
 
-const TYPES = ["choice", "true-false", "match", "bigger", "effect", "chart", "flaw"];
+const TYPES = ["choice", "true-false", "match", "bigger", "effect", "chart", "flaw", "verdict"];
 
 export function parseNumber(text) {
   const m = text.replace(/−/g, "-").replace(/,/g, "").match(/([+-]?)\$?(\d+(?:\.\d+)?)(?:\/(\d+))?/);
@@ -32,16 +32,16 @@ export function findCycle(concepts) {
   return null;
 }
 
-export function check({ tracks, units, variants = [], terms, sources, reviews }) {
+export function check({ tracks, units, variants = [], cases = [], terms, sources, reviews }) {
   const errors = [], warnings = [];
   const err = (id, msg) => errors.push(`${id}: ${msg}`);
   const concepts = units.flatMap((u) => u.concepts);
-  const questions = [...units.flatMap((u) => u.questions), ...variants];
+  const questions = [...units.flatMap((u) => u.questions), ...variants, ...cases.flatMap((c) => c.steps)];
   const byId = new Map(concepts.map((c) => [c.id, c]));
   const text = (v) => typeof v === "string" && v.trim().length > 0;
 
   const ids = new Set();
-  for (const x of [...units, ...concepts, ...questions]) {
+  for (const x of [...units, ...concepts, ...cases, ...questions]) {
     if (!text(x.id)) err("?", "missing id"); else if (ids.has(x.id)) err(x.id, "duplicate id");
     ids.add(x.id);
   }
@@ -73,8 +73,10 @@ export function check({ tracks, units, variants = [], terms, sources, reviews })
   const matchers = terms.map((t) => {
     return { ...t, res: t.match.map((m) => new RegExp(m, "i")) };
   });
+  // A case may use whatever is taught by any concept it lists.
+  const caseOf = new Map(cases.flatMap((c) => c.steps.map((s) => [s.id, c])));
   const checkTerms = (id, concept, strings) => {
-    const ok = known(concept);
+    const ok = new Set((caseOf.get(id)?.uses ?? [concept]).flatMap((c) => [...known(c)]));
     for (const t of matchers) {
       if (![t.concept, ...(t.also ?? [])].some((c) => ok.has(c)) && strings.some((s) => t.res.some((r) => r.test(s)))) err(id, `uses "${t.term}" before it is introduced`);
     }
@@ -100,6 +102,19 @@ export function check({ tracks, units, variants = [], terms, sources, reviews })
   }
   for (const c of concepts) checkTerms(c.id, c.id, [c.title, ...Object.values(c.card)]);
 
+  for (const c of cases) {
+    if (!text(c.title)) err(c.id, "missing title");
+    const unknown = c.uses.filter((u) => !byId.has(u));
+    if (unknown.length) { err(c.id, `uses unknown concept ${unknown.join(", ")}`); return { errors, warnings }; }
+    if (c.steps.length < 4 || c.steps.length > 6) err(c.id, "needs 4 to 6 steps");
+    c.steps.forEach((s, i) => {
+      if (!text(s.context)) err(s.id, "missing context");
+      if (!c.uses.includes(s.concept)) err(s.id, `tests ${s.concept}, which its case doesn't list`);
+      const last = i === c.steps.length - 1;
+      if ((s.type === "verdict") !== last) err(s.id, "a case ends with its only verdict");
+      if (last && s.choices.map((x) => x.text.split(":")[0]).join() !== "Keep,Fix,Kill") err(s.id, "a verdict offers Keep, Fix and Kill");
+    });
+  }
   const seen = new Map();
   let longest = 0, counted = 0;
   for (const q of questions) {
@@ -108,7 +123,7 @@ export function check({ tracks, units, variants = [], terms, sources, reviews })
     if (![1, 2, 3].includes(q.difficulty)) err(q.id, "difficulty must be 1 to 3");
     if (!sources[q.source]) err(q.id, `unknown source ${q.source}`);
     for (const k of ["stem", "intuition"]) if (!text(q[k])) err(q.id, `missing ${k}`);
-    const strings = [q.stem, q.intuition];
+    const strings = [q.stem, q.intuition, ...(q.context ? [q.context] : [])];
 
     if (q.type === "match") {
       if (!(q.pairs?.length >= 3)) { err(q.id, "needs at least 3 pairs"); continue; }

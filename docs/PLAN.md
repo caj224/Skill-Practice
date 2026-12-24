@@ -15,7 +15,7 @@
 2. **Done:** Statistics, beginner units: sampling, confidence intervals, tests and p-values, power, multiple testing
 3. **Done:** Strategy validation: out-of-sample, walk-forward, purged cross-validation, embargo
 4. **Done:** Vocab-only mode from `terms.json`, both directions, seen cards only, with its own repetition
-5. Strategy cases: a "case" type with 4 to 6 linked questions about one backtest; 5 cases
+5. **Done:** Strategy cases: a "case" type with 4 to 6 linked questions about one backtest; 5 cases
 6. Mistake patterns: misconception tags on wrong choices, most repeated ones, practice button
 7. Play cards: optional sliders on concept cards
 
@@ -33,6 +33,9 @@
   New units need hard questions for every concept.
 - Vocabulary has its own answer log and review schedule and never counts toward concepts. Terms marked
   `near` in `terms.json` mean almost the same, so they are never offered against each other.
+- Strategy cases are in `content/cases.json`. Their steps go through the same checks and review as other
+  questions and count toward concepts, but only appear inside their case. A case opens once the cards for
+  every idea it uses have been read.
 - Crypto (track 11) covers perps, general DEX ideas and cryptography basics (hashing,
   keys, RSA, signatures). No liquidity-provider material.
 

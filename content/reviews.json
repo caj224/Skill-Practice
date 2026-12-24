@@ -3918,5 +3918,150 @@
   "status": "verified",
   "hash": "3ee547d812c9",
   "on": "2026-12-24"
+ },
+ "case-breakout-1": {
+  "status": "verified",
+  "hash": "36111dcedb0e",
+  "on": "2026-12-24"
+ },
+ "case-breakout-2": {
+  "status": "verified",
+  "hash": "4793c3a6cdb0",
+  "on": "2026-12-24"
+ },
+ "case-breakout-3": {
+  "status": "verified",
+  "hash": "39a932971c15",
+  "on": "2026-12-24"
+ },
+ "case-breakout-4": {
+  "status": "verified",
+  "hash": "c34f17036fcc",
+  "on": "2026-12-24"
+ },
+ "case-breakout-5": {
+  "status": "verified",
+  "hash": "b0de76cdbd5e",
+  "on": "2026-12-24"
+ },
+ "case-breakout-6": {
+  "status": "verified",
+  "hash": "a412c00de17b",
+  "on": "2026-12-24"
+ },
+ "case-momentum-1": {
+  "status": "verified",
+  "hash": "cf2eba3e52e6",
+  "on": "2026-12-24"
+ },
+ "case-momentum-2": {
+  "status": "verified",
+  "hash": "57c88f3741d1",
+  "on": "2026-12-24"
+ },
+ "case-momentum-3": {
+  "status": "verified",
+  "hash": "0c2a8b6a1d1a",
+  "on": "2026-12-24"
+ },
+ "case-momentum-4": {
+  "status": "verified",
+  "hash": "0cb8e3eada6f",
+  "on": "2026-12-24"
+ },
+ "case-momentum-5": {
+  "status": "verified",
+  "hash": "cb869ececfaf",
+  "on": "2026-12-24"
+ },
+ "case-momentum-6": {
+  "status": "verified",
+  "hash": "8821013ecebf",
+  "on": "2026-12-24"
+ },
+ "case-dip-1": {
+  "status": "verified",
+  "hash": "92878053c508",
+  "on": "2026-12-24"
+ },
+ "case-dip-2": {
+  "status": "verified",
+  "hash": "78ef3ce9d7c0",
+  "on": "2026-12-24"
+ },
+ "case-dip-3": {
+  "status": "verified",
+  "hash": "d8c7d3f298c2",
+  "on": "2026-12-24"
+ },
+ "case-dip-4": {
+  "status": "verified",
+  "hash": "f2f82763bd1b",
+  "on": "2026-12-24"
+ },
+ "case-dip-5": {
+  "status": "verified",
+  "hash": "9b0fe71596a2",
+  "on": "2026-12-24"
+ },
+ "case-model-1": {
+  "status": "verified",
+  "hash": "e3a40c9ae58e",
+  "on": "2026-12-24"
+ },
+ "case-model-2": {
+  "status": "verified",
+  "hash": "0900aec41554",
+  "on": "2026-12-24"
+ },
+ "case-model-3": {
+  "status": "verified",
+  "hash": "1c7b3a7e3d0a",
+  "on": "2026-12-24"
+ },
+ "case-model-4": {
+  "status": "verified",
+  "hash": "7086eb3a7d27",
+  "on": "2026-12-24"
+ },
+ "case-model-5": {
+  "status": "verified",
+  "hash": "a0cdff49b921",
+  "on": "2026-12-24"
+ },
+ "case-model-6": {
+  "status": "verified",
+  "hash": "fb91bbb07975",
+  "on": "2026-12-24"
+ },
+ "case-payday-1": {
+  "status": "verified",
+  "hash": "08295eef7399",
+  "on": "2026-12-24"
+ },
+ "case-payday-2": {
+  "status": "verified",
+  "hash": "6cdc44b5e734",
+  "on": "2026-12-24"
+ },
+ "case-payday-3": {
+  "status": "verified",
+  "hash": "5036d23caa98",
+  "on": "2026-12-24"
+ },
+ "case-payday-4": {
+  "status": "verified",
+  "hash": "89e5d4084213",
+  "on": "2026-12-24"
+ },
+ "case-payday-5": {
+  "status": "verified",
+  "hash": "d6986c5f83f1",
+  "on": "2026-12-24"
+ },
+ "case-payday-6": {
+  "status": "verified",
+  "hash": "e44487560de5",
+  "on": "2026-12-24"
  }
 }

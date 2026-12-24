@@ -42,7 +42,7 @@ export function pickQuestion(content, log, conceptId) {
 export function present(q, rng = Math.random) {
   const order = [...Array((q.pairs ?? q.choices).length).keys()];
   return { kind: "question", id: q.id, concept: q.concept, answered: null,
-    order: q.type === "true-false" ? order : shuffle(order, rng) };
+    order: ["true-false", "verdict"].includes(q.type) ? order : shuffle(order, rng) };
 }
 
 // Decide what comes next, forever. scope is "all" or a unit id.

@@ -1,0 +1,927 @@
+[
+ {
+  "id": "case-breakout",
+  "title": "The breakout charts",
+  "uses": [
+   "s-benchmark",
+   "s-costs",
+   "s-backtest",
+   "s-lookahead",
+   "s-survivorship",
+   "s-overfit"
+  ],
+  "steps": [
+   {
+    "id": "case-breakout-1",
+    "concept": "s-survivorship",
+    "type": "flaw",
+    "difficulty": 1,
+    "source": "survivorship",
+    "context": "A friend shows you six charts. In each one, the price climbs past an old high and then shoots up. \"Buy the breakout,\" they say. \"It works.\"",
+    "stem": "What is the biggest problem with this evidence?",
+    "choices": [
+     {
+      "text": "The breakouts that failed aren't shown",
+      "why": "Six picked winners say nothing about how often the pattern fails."
+     },
+     {
+      "text": "Six charts are too many to compare",
+      "why": "More examples would help, if nobody had picked them by result."
+     },
+     {
+      "text": "The charts leave out trading costs",
+      "why": "True, but small next to hiding the failures."
+     },
+     {
+      "text": "The price rose too fast to buy",
+      "why": "Maybe, but that isn't why the evidence is weak."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Ask to see the ones that didn't work."
+   },
+   {
+    "id": "case-breakout-2",
+    "concept": "s-lookahead",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "lookahead",
+    "context": "You ask for an exact rule, so you can test it on every stock instead of six.",
+    "stem": "Which version can you test fairly?",
+    "choices": [
+     {
+      "text": "Close above the 50-day high: buy at the next day's open, sell 20 days later",
+      "why": "Every step is exact and uses only what you knew at the time."
+     },
+     {
+      "text": "Close above the 50-day high: buy at that same day's open, sell 20 days later",
+      "why": "The open comes before the close, so you'd be buying on news you didn't have yet."
+     },
+     {
+      "text": "Strong push above the 50-day high: buy the next day, sell when it looks weak",
+      "why": "\"Strong\" and \"weak\" can mean anything, so you could make any result fit."
+     },
+     {
+      "text": "Breakout that holds for 20 days: buy at the open right after it first happens",
+      "why": "You can't know on day 1 that it will hold for 20 days."
+     }
+    ],
+    "answer": 0,
+    "intuition": "If two people would trade it differently, or it needs tomorrow's news, you can't test it."
+   },
+   {
+    "id": "case-breakout-3",
+    "concept": "s-benchmark",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "backtesting",
+    "context": "You test the exact rule on 15 years of data, on every stock, including companies that later went bust. The average trade gains 1.5% in 20 days.",
+    "stem": "What do you need to know next, to tell whether 1.5% is good?",
+    "choices": [
+     {
+      "text": "What the same stocks gain in any 20 days",
+      "why": "Stocks tend to drift up anyway. Only the part above that belongs to the rule."
+     },
+     {
+      "text": "What share of the trades made money",
+      "why": "Many small wins can hide a few big losses, and this still gives you nothing to compare with."
+     },
+     {
+      "text": "What the best single trade gained",
+      "why": "One great trade tells you about luck, not about the rule."
+     },
+     {
+      "text": "What the trades gain if held for 40 days",
+      "why": "That is a different rule. It doesn't tell you whether this one is good."
+     }
+    ],
+    "answer": 0,
+    "intuition": "A number means nothing until you know what doing nothing would have made."
+   },
+   {
+    "id": "case-breakout-4",
+    "concept": "s-costs",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "bid-ask",
+    "context": "The same stocks gain 1.4% in an average 20 days, with no rule at all. Each trade by the rule costs 0.2%, buying and selling included.",
+    "stem": "After costs, how far ahead of simply holding is the average trade?",
+    "choices": [
+     {
+      "text": "−0.1%",
+      "why": "1.5% − 0.2% − 1.4%. It is slightly behind."
+     },
+     {
+      "text": "+0.1%",
+      "why": "That is 1.5% − 1.4%, before costs."
+     },
+     {
+      "text": "+1.3%",
+      "why": "That takes off costs but forgets what the stocks made anyway."
+     },
+     {
+      "text": "+1.5%",
+      "why": "That ignores both costs and the drift."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Take away the market's part and the broker's part. See what's left.",
+    "check": "1.5-0.2-1.4"
+   },
+   {
+    "id": "case-breakout-5",
+    "concept": "s-overfit",
+    "type": "flaw",
+    "difficulty": 2,
+    "source": "backtesting",
+    "context": "Your friend adds three conditions: heavy trading that day, a rising market, and no company news that week. On the same 15 years, the new version beats simply holding by 1% per trade after costs. \"See? More confirmations make it safer.\"",
+    "stem": "What is wrong with that argument?",
+    "choices": [
+     {
+      "text": "Each extra condition is one more way to fit old luck",
+      "why": "The conditions were added after seeing the data, and checked on that same data."
+     },
+     {
+      "text": "Three conditions are too few to make a rule safe",
+      "why": "Adding more would make the problem worse."
+     },
+     {
+      "text": "Extra conditions always make a rule earn less",
+      "why": "They made it earn more here. The question is whether that will last."
+     },
+     {
+      "text": "The conditions should be tested without any costs",
+      "why": "Leaving out costs only makes a test less honest."
+     }
+    ],
+    "answer": 0,
+    "intuition": "More rules feel safer. Mostly they just hug the past more tightly."
+   },
+   {
+    "id": "case-breakout-6",
+    "concept": "s-overfit",
+    "type": "verdict",
+    "difficulty": 3,
+    "source": "backtesting",
+    "context": "You run both versions on 5 later years that nobody had looked at. After costs, the version with extra conditions trails simply holding by 0.3% per trade. The plain rule trails by 0.2%.",
+    "stem": "What is your call?",
+    "choices": [
+     {
+      "text": "Keep: 15 good years outweigh 5 bad ones",
+      "why": "The conditions were picked to look good on those 15 years. The 5 new years are the fair test."
+     },
+     {
+      "text": "Fix: add conditions until the 5 years look good",
+      "why": "That turns your only untouched data into more material to fit."
+     },
+     {
+      "text": "Kill: neither version beats holding on new data",
+      "why": "You gave it an exact rule, a fair comparison and fresh data. Nothing was left."
+     }
+    ],
+    "answer": 2,
+    "intuition": "A good story and a few great charts aren't an edge."
+   }
+  ]
+ },
+ {
+  "id": "case-momentum",
+  "title": "Last year's winners",
+  "uses": [
+   "s-benchmark",
+   "s-costs",
+   "s-survivorship",
+   "s-snooping",
+   "x-split",
+   "x-read"
+  ],
+  "steps": [
+   {
+    "id": "case-momentum-1",
+    "concept": "s-costs",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "turnover",
+    "context": "Every week, a strategy buys the 50 stocks that rose the most over the past year. The rule was written down before any testing. The stock list is as it was on each date, including companies that later failed. From 2005 to 2019 it earned 11% a year, and its benchmark earned 8%.",
+    "stem": "What should you ask about first?",
+    "choices": [
+     {
+      "text": "What it paid to trade every week",
+      "why": "Nothing here mentions costs, and trading every week can get expensive."
+     },
+     {
+      "text": "Whether failed companies were left out",
+      "why": "The list includes them, so that is covered."
+     },
+     {
+      "text": "How many versions were tried first",
+      "why": "The rule was written down before any testing, so that is covered."
+     },
+     {
+      "text": "Whether the benchmark made money",
+      "why": "It made 8% a year, and that is already in the comparison."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Look for what the report doesn't mention."
+   },
+   {
+    "id": "case-momentum-2",
+    "concept": "s-costs",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "turnover",
+    "context": "Costs were left out. Each week about 20% of the portfolio is replaced. Replacing costs 0.4% of the amount replaced, buying and selling included.",
+    "stem": "With 50 trading weeks a year, how much of the portfolio do costs eat each year?",
+    "choices": [
+     {
+      "text": "4%",
+      "why": "Each week costs 20% of 0.4%, which is 0.08%. Over 50 weeks that is 4%."
+     },
+     {
+      "text": "20%",
+      "why": "That is 50 × 0.4%, as if the whole portfolio were replaced every week."
+     },
+     {
+      "text": "0.08%",
+      "why": "That is the cost of one week."
+     },
+     {
+      "text": "8%",
+      "why": "That counts buying and selling twice. The 0.4% already covers both."
+     }
+    ],
+    "answer": 0,
+    "intuition": "A tiny cost paid every week isn't tiny.",
+    "check": "50*0.2*0.4"
+   },
+   {
+    "id": "case-momentum-3",
+    "concept": "s-costs",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "turnover",
+    "context": "So it made about 11% − 4% = 7% a year after costs. The benchmark made 8%.",
+    "stem": "What is the best reading?",
+    "choices": [
+     {
+      "text": "The picks may be useful, but weekly trading eats the gain",
+      "why": "They beat the benchmark by 3 points before costs. The trading cost 4."
+     },
+     {
+      "text": "The picks are clearly useless, since 7% is less than 8%",
+      "why": "Before costs they were 3 points ahead. The trading is what sank it."
+     },
+     {
+      "text": "The strategy is a winner, since 11% is more than 8%",
+      "why": "Nobody gets paid before costs."
+     },
+     {
+      "text": "The costs will fade over time, so 11% is the fair number",
+      "why": "They come back every single week."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Separate the idea from the way it is traded."
+   },
+   {
+    "id": "case-momentum-4",
+    "concept": "x-split",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "data-splits",
+    "context": "You want a version that trades less often. Nobody has looked at 2020 to 2024 yet.",
+    "stem": "Which next step keeps the test honest?",
+    "choices": [
+     {
+      "text": "Pick one monthly version now, then test it on 2020 to 2024",
+      "why": "You decide first and use the untouched years once."
+     },
+     {
+      "text": "Try 30 schedules on 2020 to 2024, then keep the best",
+      "why": "The best of 30 may just be lucky, and the untouched years are used up."
+     },
+     {
+      "text": "Pick whichever schedule did best over all 20 years",
+      "why": "That lets the untouched years help make the choice."
+     },
+     {
+      "text": "Test weekly trading again, with costs set a bit lower",
+      "why": "That changes the facts to suit the strategy."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Decide first. Look second."
+   },
+   {
+    "id": "case-momentum-5",
+    "concept": "s-benchmark",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "attribution",
+    "context": "The monthly version replaces 25% of the portfolio each month, at the same 0.4%. From 2020 to 2024 it earned 10.2% a year before costs. The benchmark earned 8%.",
+    "stem": "After costs, how far ahead of the benchmark is it per year?",
+    "choices": [
+     {
+      "text": "1%",
+      "why": "Costs are 12 × 25% × 0.4% = 1.2%. Then 10.2% − 1.2% − 8% = 1%."
+     },
+     {
+      "text": "2.2%",
+      "why": "That leaves out costs."
+     },
+     {
+      "text": "1.8%",
+      "why": "That takes off 0.4% once, not 1.2% for the year."
+     },
+     {
+      "text": "−1.8%",
+      "why": "That uses the 4% cost of the weekly version."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Same idea, a third of the cost.",
+    "check": "10.2-12*0.25*0.4-8"
+   },
+   {
+    "id": "case-momentum-6",
+    "concept": "x-read",
+    "type": "verdict",
+    "difficulty": 3,
+    "source": "palomar-8.4",
+    "context": "The monthly version was ahead in 4 of the 5 new years. With the decision made, you also check nearby schedules, just to see how fragile the result is. The chart shows each one's yearly lead over the benchmark after costs.",
+    "stem": "What is your call?",
+    "choices": [
+     {
+      "text": "Keep: trade the monthly version, starting small",
+      "why": "It held up on untouched years, in most of them, and nearby schedules agree."
+     },
+     {
+      "text": "Fix: search for a schedule that beats 1%",
+      "why": "That gives up an honest result to chase a lucky one."
+     },
+     {
+      "text": "Kill: a lead of 1% a year is too small to matter",
+      "why": "After costs and on new data, 1% a year adds up. It isn't proof, which is why you start small."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Modest, steady and hard to break beats spectacular and fragile.",
+    "chart": {
+     "kind": "bars",
+     "alt": "Bar chart of yearly lead over the benchmark after costs, by weeks between trades. 2 weeks 0.2%, 3 weeks 0.7%, 4 weeks 1%, 6 weeks 0.9%, 8 weeks 0.8%.",
+     "labels": [
+      "2 wk",
+      "3 wk",
+      "4 wk",
+      "6 wk",
+      "8 wk"
+     ],
+     "series": [
+      {
+       "name": "Weeks between trades",
+       "values": [
+        0.2,
+        0.7,
+        1,
+        0.9,
+        0.8
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "case-dip",
+  "title": "Buying the big dips",
+  "uses": [
+   "s-benchmark",
+   "s-backtest",
+   "s-lookahead",
+   "s-survivorship"
+  ],
+  "steps": [
+   {
+    "id": "case-dip-1",
+    "concept": "s-survivorship",
+    "type": "flaw",
+    "difficulty": 2,
+    "source": "survivorship",
+    "context": "A strategy buys a stock once it has fallen 30% from its high. It was tested from 2004 to 2024 on the companies that are in a big index today. It earned 19% a year. The index earned 9%.",
+    "stem": "What is the biggest flaw?",
+    "choices": [
+     {
+      "text": "Today's list leaves out companies that dropped out",
+      "why": "The test only buys companies that we now know did well enough to stay."
+     },
+     {
+      "text": "Twenty years is too short to test a dip rule",
+      "why": "It covers many falls and recoveries. Which stocks were tested is the problem."
+     },
+     {
+      "text": "A 30% fall almost never happens to a stock",
+      "why": "It is common. Plenty of stocks do it in a bad year."
+     },
+     {
+      "text": "An index can't be used as a fair benchmark",
+      "why": "It is a fair one here, since the stocks come from it."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Ask where the list came from, and when."
+   },
+   {
+    "id": "case-dip-2",
+    "concept": "s-survivorship",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "survivorship",
+    "context": "Dozens of companies left the index over those 20 years. Today's list has none of them.",
+    "stem": "Why does this flaw flatter a dip-buying rule more than most rules?",
+    "choices": [
+     {
+      "text": "The missing stocks include the dips that kept falling",
+      "why": "Every big faller still on the list is one that survived, so every dip looks like a bargain."
+     },
+     {
+      "text": "The missing stocks are mostly ones that never fell",
+      "why": "Companies usually drop out of an index after shrinking, not after steady gains."
+     },
+     {
+      "text": "Dip rules trade more often, so they pay more in costs",
+      "why": "That would hurt the result, not flatter it."
+     },
+     {
+      "text": "Dip rules only buy stocks that are new to the index",
+      "why": "The rule buys any stock on the list that falls 30%."
+     }
+    ],
+    "answer": 0,
+    "intuition": "A dip looks cheap only if you already know it came back."
+   },
+   {
+    "id": "case-dip-3",
+    "concept": "s-benchmark",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "attribution",
+    "context": "You run it again with the index list as it was on each date. The strategy now earns 12% a year. The index still earned 9%.",
+    "stem": "What share of the original 10-point lead came from the flawed list?",
+    "choices": [
+     {
+      "text": "70%",
+      "why": "The lead shrank from 10 points to 3, so 7 of the 10 came from the list."
+     },
+     {
+      "text": "30%",
+      "why": "That is the share that is left."
+     },
+     {
+      "text": "7%",
+      "why": "That is the drop in points, not its share of the lead."
+     },
+     {
+      "text": "37%",
+      "why": "That is 7 out of 19. The lead was 10 points, not 19."
+     }
+    ],
+    "answer": 0,
+    "intuition": "One bad list can make most of an edge.",
+    "check": "100*(19-12)/(19-9)"
+   },
+   {
+    "id": "case-dip-4",
+    "concept": "s-lookahead",
+    "type": "flaw",
+    "difficulty": 2,
+    "source": "lookahead",
+    "context": "The rule also skips any company that lost money in its latest quarter. The code uses each quarter's profit from the last day of that quarter.",
+    "stem": "What is wrong with that?",
+    "choices": [
+     {
+      "text": "Those profits weren't published until weeks later",
+      "why": "On the last day of the quarter, nobody outside the company had the number."
+     },
+     {
+      "text": "A company's profits don't affect its stock price",
+      "why": "They matter a great deal, which is why knowing them early helps so much."
+     },
+     {
+      "text": "Quarterly profits are too old to be of any use",
+      "why": "They could be useful, once they are really out."
+     },
+     {
+      "text": "Skipping companies is always survivorship bias",
+      "why": "Skipping is fine if the reason was known on that day."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Use a number from the day it came out, not the day it describes."
+   },
+   {
+    "id": "case-dip-5",
+    "concept": "s-lookahead",
+    "type": "verdict",
+    "difficulty": 3,
+    "source": "lookahead",
+    "context": "You have fixed the list, but not the profit dates. For now, the strategy still shows 12% a year against the index's 9%.",
+    "stem": "What is your call?",
+    "choices": [
+     {
+      "text": "Keep: it still beats the index by 3 points a year",
+      "why": "One of those numbers still uses profits nobody had yet. The 3 points may be fake too."
+     },
+     {
+      "text": "Fix: use the publication dates, then run it again",
+      "why": "You know what is broken and how to repair it. Until then, there's no result to judge."
+     },
+     {
+      "text": "Kill: two mistakes prove that the idea is worthless",
+      "why": "They prove the test was bad. The idea hasn't had a fair test yet."
+     }
+    ],
+    "answer": 1,
+    "intuition": "Don't trust a broken test, whether it says yes or no."
+   }
+  ]
+ },
+ {
+  "id": "case-model",
+  "title": "The model that aced its test",
+  "uses": [
+   "s-sharpe",
+   "s-snooping",
+   "x-walk",
+   "x-window",
+   "x-kfold",
+   "x-purge",
+   "x-embargo",
+   "x-read"
+  ],
+  "steps": [
+   {
+    "id": "case-model-1",
+    "concept": "x-kfold",
+    "type": "flaw",
+    "difficulty": 2,
+    "source": "cross-validation",
+    "context": "A model predicts each stock's return over the next 10 days. Its builder put the days in random order, cut them into 5 folds and cross-validated. The Sharpe ratio was 2.8.",
+    "stem": "What is the biggest problem?",
+    "choices": [
+     {
+      "text": "Training days sit right beside test days",
+      "why": "Neighboring days share most of the same 10-day return, so the answers leak."
+     },
+     {
+      "text": "Five folds are too few to trust the result",
+      "why": "Five is common. Ten shuffled folds would leak just as much."
+     },
+     {
+      "text": "Ten days ahead is too far to predict",
+      "why": "It may be hard, but that can't make a result look too good."
+     },
+     {
+      "text": "Random order makes the folds unequal in size",
+      "why": "They can be exactly the same size."
+     }
+    ],
+    "answer": 0,
+    "intuition": "A score that good is a reason to look for a leak."
+   },
+   {
+    "id": "case-model-2",
+    "concept": "x-embargo",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "purged-cv",
+    "context": "You put the days back in order and add purging, plus a 15-day embargo. One test fold covers days 501 to 600. Every row looks 10 days ahead. There is training data on both sides.",
+    "stem": "How many training days do you lose around this fold?",
+    "choices": [
+     {
+      "text": "35",
+      "why": "10 purged before, 10 purged after, then 15 for the embargo."
+     },
+     {
+      "text": "25",
+      "why": "That forgets one of the two purged sides."
+     },
+     {
+      "text": "20",
+      "why": "That is the purging without the embargo."
+     },
+     {
+      "text": "15",
+      "why": "That is the embargo without the purging."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Clean both edges, then leave a gap after.",
+    "check": "10+10+15"
+   },
+   {
+    "id": "case-model-3",
+    "concept": "x-walk",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "walk-forward",
+    "context": "With days in order, purging and an embargo, the Sharpe ratio drops from 2.8 to 0.9.",
+    "stem": "You want to know how the model would have done if you had really traded it. What should you run next?",
+    "choices": [
+     {
+      "text": "A walk-forward test, tuned only on earlier days",
+      "why": "It is the only one of these that never learns from the future."
+     },
+     {
+      "text": "The same folds, but with a much longer embargo",
+      "why": "Early folds would still be tested by a model built on later years."
+     },
+     {
+      "text": "Ten folds, so that each training set gets bigger",
+      "why": "More data, but still from after the test."
+     },
+     {
+      "text": "The shuffled folds again, to average both results",
+      "why": "That mixes the leaky number back in."
+     }
+    ],
+    "answer": 0,
+    "intuition": "To see how it would have gone, live through it in order."
+   },
+   {
+    "id": "case-model-4",
+    "concept": "x-read",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "palomar-8.4",
+    "context": "The walk-forward test covers 3 years. Its Sharpe ratio is 0.1 after costs. The other two results had costs taken off too.",
+    "stem": "What best explains the slide from 2.8 to 0.9 to 0.1?",
+    "choices": [
+     {
+      "text": "Most of the 2.8 came from leaks and later data",
+      "why": "Each test took away one way of seeing the future, and the result went with it."
+     },
+     {
+      "text": "The market got harder between one test and the next",
+      "why": "All three tests used the same history."
+     },
+     {
+      "text": "Stricter tests make every good strategy look bad",
+      "why": "A real edge shrinks a little in a strict test. It doesn't vanish."
+     },
+     {
+      "text": "The costs got higher from one test to the next",
+      "why": "All three results had the same costs taken off."
+     }
+    ],
+    "answer": 0,
+    "intuition": "If honesty makes the edge disappear, it was never an edge."
+   },
+   {
+    "id": "case-model-5",
+    "concept": "s-snooping",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "data-dredging",
+    "context": "The builder runs the walk-forward test again with 60 different tuning windows. One of them, 17 months, gets 1.3. The windows next to it, 16 and 18 months, get 0.1 and 0.0.",
+    "stem": "What does the 1.3 most likely show?",
+    "choices": [
+     {
+      "text": "With 60 tries, one high score can easily be luck",
+      "why": "Over only 3 years, scores swing a lot. And a real effect wouldn't vanish one month to either side."
+     },
+     {
+      "text": "This market has a memory of 17 months",
+      "why": "Then 16 and 18 months should work almost as well."
+     },
+     {
+      "text": "The other 59 windows must be set up badly",
+      "why": "They were set up the same way. Only the length changed."
+     },
+     {
+      "text": "The model works well if you retune it enough",
+      "why": "Retuning until something works is how you find luck."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Try enough keys and one will turn. That doesn't make it your door."
+   },
+   {
+    "id": "case-model-6",
+    "concept": "x-read",
+    "type": "verdict",
+    "difficulty": 3,
+    "source": "palomar-8.4",
+    "context": "None of the other 59 windows gets above 0.3.",
+    "stem": "What is your call?",
+    "choices": [
+     {
+      "text": "Keep: trade the 17-month window, but keep it small",
+      "why": "Small bets are for ideas that passed. This one only won a contest of 60."
+     },
+     {
+      "text": "Fix: test 60 more settings to back up the 1.3",
+      "why": "More tries give luck more chances. They don't back anything up."
+     },
+     {
+      "text": "Kill: the honest tests found almost nothing",
+      "why": "The leaks are gone, and so is the result."
+     }
+    ],
+    "answer": 2,
+    "intuition": "Killing a bad idea is a result too. It frees you for the next one."
+   }
+  ]
+ },
+ {
+  "id": "case-payday",
+  "title": "The payday effect",
+  "uses": [
+   "s-return",
+   "t-se",
+   "t-tstat",
+   "t-pvalue",
+   "t-misread",
+   "t-size",
+   "w-power",
+   "w-raise",
+   "w-many",
+   "w-bonf"
+  ],
+  "steps": [
+   {
+    "id": "case-payday-1",
+    "concept": "t-se",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "standard-error",
+    "context": "An analyst claims stocks do better on paydays. Over 400 paydays, stocks earned 0.10% more than on an ordinary day, on average. From one payday to the next, that extra return has a standard deviation of 1%. Treat the paydays as independent.",
+    "stem": "What is the standard error of the 0.10% average?",
+    "choices": [
+     {
+      "text": "0.05%",
+      "why": "1% / √400 = 1% / 20."
+     },
+     {
+      "text": "1%",
+      "why": "That describes a single payday, not the average of 400."
+     },
+     {
+      "text": "0.0025%",
+      "why": "That divides by 400, not by its square root."
+     },
+     {
+      "text": "0.5%",
+      "why": "That is 10 times too big. The square root of 400 is 20, not 2."
+     }
+    ],
+    "answer": 0,
+    "intuition": "First ask how much an average like this wobbles by luck.",
+    "check": "1/Math.sqrt(400)"
+   },
+   {
+    "id": "case-payday-2",
+    "concept": "t-misread",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "p-misuse",
+    "context": "So 0.10% is 2 standard errors above zero. The p-value is 0.046.",
+    "stem": "What does the 0.046 tell you?",
+    "choices": [
+     {
+      "text": "With no payday effect, results this extreme come up 4.6% of the time",
+      "why": "It is worked out by assuming there is no effect."
+     },
+     {
+      "text": "There is a 4.6% chance that there is no payday effect at all",
+      "why": "It assumes there is no effect, so it can't tell you how likely that is."
+     },
+     {
+      "text": "There is a 95.4% chance that the payday effect is real",
+      "why": "That is the same mistake turned around."
+     },
+     {
+      "text": "About 4.6% of paydays go against the claimed pattern",
+      "why": "It says nothing about single days. Far more than 4.6% would be down days."
+     }
+    ],
+    "answer": 0,
+    "intuition": "It is about the data if nothing is going on, not about the idea."
+   },
+   {
+    "id": "case-payday-3",
+    "concept": "w-bonf",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "bonferroni",
+    "context": "Then you learn that payday was one of 10 calendar ideas the analyst tested. The other nine showed nothing.",
+    "stem": "With the Bonferroni correction at a 5% level, what must the p-value be below?",
+    "choices": [
+     {
+      "text": "0.005",
+      "why": "0.05 divided by 10 tests."
+     },
+     {
+      "text": "0.05",
+      "why": "That is the cut-off for a single test."
+     },
+     {
+      "text": "0.5",
+      "why": "That multiplies by 10. The bar has to get harder, not easier."
+     },
+     {
+      "text": "0.0046",
+      "why": "That is the p-value divided by 10. It is the cut-off that gets divided."
+     }
+    ],
+    "answer": 0,
+    "intuition": "The more you try, the higher the bar.",
+    "check": "0.05/10"
+   },
+   {
+    "id": "case-payday-4",
+    "concept": "w-many",
+    "type": "choice",
+    "difficulty": 2,
+    "source": "multiple-comparisons",
+    "context": "0.046 is well above 0.005. With 10 tries, a lucky find like this one isn't surprising.",
+    "stem": "What is the best next test?",
+    "choices": [
+     {
+      "text": "Test only the payday idea, on data nobody has used",
+      "why": "One idea, chosen in advance, on fresh data. That needs no correction."
+     },
+     {
+      "text": "Test payday again, on the same 400 paydays as before",
+      "why": "The same data will give the same answer, luck included."
+     },
+     {
+      "text": "Test ten new calendar ideas, on the same data as before",
+      "why": "That is ten more chances to be fooled."
+     },
+     {
+      "text": "Leave out the other nine, so the cut-off is 0.05 again",
+      "why": "The nine tests happened, whether you report them or not."
+     }
+    ],
+    "answer": 0,
+    "intuition": "Old data gave you the idea. New data has to test it."
+   },
+   {
+    "id": "case-payday-5",
+    "concept": "w-power",
+    "type": "choice",
+    "difficulty": 3,
+    "source": "power",
+    "context": "You find 100 paydays from another market that nobody had looked at. The average extra return there is 0.08%, with a standard error of 0.10%.",
+    "stem": "What does this fresh test show?",
+    "choices": [
+     {
+      "text": "Little either way, because it is too small",
+      "why": "0.08% is less than 1 standard error from zero, and also close to the 0.10% claimed."
+     },
+     {
+      "text": "The effect is real, because it is positive again",
+      "why": "With no effect at all, it would still be positive half the time."
+     },
+     {
+      "text": "The effect is gone, because it isn't significant",
+      "why": "A test this small would usually miss it even if it were there."
+     },
+     {
+      "text": "The effect is smaller, because 0.08% is below 0.10%",
+      "why": "A gap of 0.02% is far smaller than the standard error."
+     }
+    ],
+    "answer": 0,
+    "intuition": "A blurry photo can't prove someone was there, or that they weren't."
+   },
+   {
+    "id": "case-payday-6",
+    "concept": "w-raise",
+    "type": "verdict",
+    "difficulty": 3,
+    "source": "power",
+    "context": "You work out the power. If the true effect were 0.10%, a test of 100 paydays would come out significant only about 1 time in 6.",
+    "stem": "What is your call?",
+    "choices": [
+     {
+      "text": "Keep: two positive results are enough to trade on",
+      "why": "The first was the best of 10, and the second could easily be luck."
+     },
+     {
+      "text": "Fix: collect far more fresh data before trading",
+      "why": "The idea is still open, and you know what is missing: a test strong enough to answer."
+     },
+     {
+      "text": "Kill: the fresh test shows there is no effect",
+      "why": "It would miss a real effect 5 times out of 6, so missing one means little."
+     }
+    ],
+    "answer": 1,
+    "intuition": "\"We don't know yet\" is an honest answer. Then go and find out."
+   }
+  ]
+ }
+]

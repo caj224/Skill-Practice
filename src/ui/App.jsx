@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, readCard, startTest, testResult, validItem } from "../engine/practice.js";
 import { analyze, dayKey, mergeStates, readState, statusOf, unitMastered, unitOpen, unitPassed } from "../engine/progress.js";
+import { advanceCase, answerCase, caseOpen, caseOver, caseRun, startCase } from "../engine/cases.js";
 import { answerVocab, nextVocab, validVocab, vocabQuestion, vocabStats } from "../engine/vocab.js";
 import { content } from "./content.js";
 import Question, { Feedback } from "./Question.jsx";
@@ -39,6 +40,8 @@ export default function App() {
       {!saved && <p className="alert">This browser isn't saving your progress. Export a backup from Settings before you close the app.</p>}
       {page === "practice" ? <Practice {...props} scope="all" />
         : page === "vocab" ? <Vocab {...props} />
+        : page === "cases" ? <Cases {...props} />
+        : page === "case" && content.cases.some((c) => c.id === unitId) ? <Case {...props} data={content.cases.find((c) => c.id === unitId)} />
         : page === "unit" && unit && sub === "practice" ? <Practice {...props} scope={unit.id} />
         : page === "unit" && unit && sub === "test" ? <Test {...props} unit={unit} />
         : page === "unit" && unit ? <Unit {...props} unit={unit} />
@@ -78,6 +81,7 @@ function Home({ state, setState }) {
           <section key={t.id}>
             <h2 className="section">{t.title}</h2>
             {t.units.map((id) => <UnitLink key={id} unit={content.unitById[id]} stats={stats} />)}
+            {t.id === "strategy" && <CasesLink state={state} />}
           </section>
         ))}
         {weakest.length > 0 && (
@@ -107,6 +111,17 @@ function VocabLink({ state }) {
           <small>{known} of {total} terms known</small>
         </>
       ) : <small>Opens once you've read a few cards</small>}
+    </a>
+  );
+}
+
+function CasesLink({ state }) {
+  const done = content.cases.filter((c) => state.cases[c.id]?.done).length;
+  return (
+    <a className="unit" href="#/cases">
+      <span className="top"><b>Strategy cases</b><small>{content.cases.some((c) => caseOpen(state, c)) ? "" : "Locked"}</small></span>
+      <div className="bar" aria-hidden="true"><div style={{ width: `${(100 * done) / content.cases.length}%` }} /></div>
+      <small>{done} of {content.cases.length} finished</small>
     </a>
   );
 }
@@ -291,6 +306,74 @@ function Vocab({ state, setState }) {
           </>
         ) : <Asked item={{ ...item, order: item.options.map((_, i) => i) }} q={vocabQuestion(content, state, item)} setState={setState}
           onNext={next} onAnswer={(r) => setState((s) => answerVocab(s, r))} />}
+      </main>
+    </>
+  );
+}
+
+// ---------- strategy cases ----------
+function Cases({ state }) {
+  return (
+    <>
+      <Top note="Strategy evaluation" />
+      <main>
+        <h1>Strategy cases</h1>
+        <p>Each case is one backtest. Find the flaw, choose the next test, read the result, then keep it, fix it or kill it. You can stop halfway and carry on later.</p>
+        {content.cases.map((c) => {
+          const run = caseRun(content, state, c);
+          const done = state.cases[c.id]?.done;
+          const going = run && !caseOver(run) && (run.pos > 0 || run.items[0].answered);
+          const needs = c.uses.filter((id) => !state.cards[id]).map((id) => content.unitById[content.conceptById[id].unit].title);
+          const note = needs.length ? `Read the cards in ${[...new Set(needs)].join(" and ")} first`
+            : going ? `Step ${run.pos + 1} of ${c.steps.length}` : done ? `${done.right} of ${done.total} right last time` : `${c.steps.length} steps`;
+          const top = <><span className="top"><b>{c.title}</b><small>{needs.length ? "Locked" : going ? "In progress" : done ? "Finished" : ""}</small></span><small>{note}</small></>;
+          return needs.length ? <div key={c.id} className="unit">{top}</div> : <a key={c.id} className="unit" href={`#/case/${c.id}`}>{top}</a>;
+        })}
+      </main>
+    </>
+  );
+}
+
+function Case({ state, setState, data }) {
+  const open = caseOpen(state, data);
+  const run = caseRun(content, state, data);
+  const start = () => setState((s) => startCase(s, data));
+  useEffect(() => { if (open && !run) start(); }, [open, !run]);
+  const top = useRef(null);
+  useEffect(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [run?.pos]);
+  const back = { back: "#/cases", label: "Cases" };
+  if (!open) return <><Top {...back} note="Locked" /><main><p>This case uses ideas you haven't met yet. The list of cases says which units to start with.</p></main></>;
+  if (!run) return null;
+  const { pos, items, done } = run;
+  const over = caseOver(run);
+  return (
+    <>
+      <Top {...back} note={over ? "Finished" : `Step ${pos + 1} of ${items.length}`} />
+      <main ref={top} tabIndex={-1} key={pos}>
+        {over ? (
+          <>
+            <h1>{data.title}</h1>
+            <p>You got {done.right} of {done.total} right. The call was to <b>{data.steps.at(-1).choices[data.steps.at(-1).answer].text.split(":")[0].toLowerCase()}</b> it.</p>
+            <h2>What to remember</h2>
+            <ul className="lessons">{data.steps.map((s, i) => (
+              <li key={s.id}><b aria-label={items[i].answered.ok ? "right" : "missed"}>{items[i].answered.ok ? "✓" : "✕"}</b><span>{s.intuition}</span></li>
+            ))}</ul>
+            <button type="button" onClick={start}>Do this case again</button>
+            <div className="dock"><a className="button primary" href="#/cases">Back to cases</a></div>
+          </>
+        ) : (
+          <>
+            {pos > 0 && (
+              <details className="story">
+                <summary>The story so far</summary>
+                {data.steps.slice(0, pos).map((s) => <p key={s.id}>{s.context}</p>)}
+              </details>
+            )}
+            <p className="context">{data.steps[pos].context}</p>
+            <Asked item={items[pos]} setState={setState} onAnswer={(r) => setState((s) => answerCase(s, data.id, r))}
+              onNext={() => setState((s) => advanceCase(s, data.id))} />
+          </>
+        )}
       </main>
     </>
   );

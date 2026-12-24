@@ -114,3 +114,9 @@ a.button { text-decoration: none; }
 a.primary { justify-content: center; }
 a.line { color: inherit; text-decoration: none; }
 [aria-pressed=true]:not(.choice) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Strategy cases */
+.context { margin: 8px 0 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.story { margin-bottom: 4px; color: var(--muted); }
+.lessons { list-style: none; padding: 0; }
+.lessons li { display: flex; gap: 10px; margin-bottom: 10px; }

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Chart from "./Chart.jsx";
 
 const LABELS = { choice: "Pick one", "true-false": "True or false", match: "Match the pairs", bigger: "Which is bigger",
-  effect: "What happens", chart: "Read the chart", flaw: "Spot the flaw",
+  effect: "What happens", chart: "Read the chart", flaw: "Spot the flaw", verdict: "Keep, fix or kill?",
   meaning: "Vocabulary · What does it mean?", term: "Vocabulary · Which term is it?" };
 
 export default function Question({ q, item, answered, onAnswer }) {
