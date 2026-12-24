@@ -10,8 +10,8 @@ export const CONFIG = {
   },
   retryGap: 3,                       // a missed concept returns after this many answers
   relapse: { misses: 2, window: 3 }, // this many recent misses also brings back a prerequisite
-  pass: { correct: 3, window: 4 },   // passing a concept opens the next ones in its unit
-  mastery: { accuracy: 0.85, attempts: 10, days: 3 }, // mastering a unit unlocks later units
+  pass: { correct: 3, window: 4 },   // passing opens the next concepts, and a fully passed unit opens later units
+  mastery: { accuracy: 0.85, attempts: 10, days: 3 }, // a long-term goal; it unlocks nothing
   reviewDays: [1, 3, 7, 14, 30, 60], // each on-time correct review moves one step along
   missSteps: 2,                      // a miss moves this many steps back
   testOut: { perConcept: 2, accuracy: 0.85, step: 1 }, // step: where its reviews start

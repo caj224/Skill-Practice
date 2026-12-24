@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, readCard, startTest, testResult, validItem } from "../engine/practice.js";
-import { analyze, dayKey, mergeStates, readState, statusOf, unitMastered, unitOpen } from "../engine/progress.js";
+import { analyze, dayKey, mergeStates, readState, statusOf, unitMastered, unitOpen, unitPassed } from "../engine/progress.js";
 import { content } from "./content.js";
 import Question, { Feedback } from "./Question.jsx";
 import { download, load, save } from "./store.js";
@@ -139,8 +139,8 @@ function Unit({ state, setState, unit }) {
         <div className="unit-progress"><Progress unit={unit} stats={stats} /></div>
         <div className="stack">
           {open ? <a className="button primary" href={`#/unit/${unit.id}/practice`}>Practice this unit</a>
-            : <p>Locked for now. To open it, master or test out of {unit.requires.filter((r) => !unitMastered(content, stats, r)).map((r, i) => (
-              <React.Fragment key={r}>{i > 0 && " and "}<a href={`#/unit/${r}`}>{content.unitById[r].title}</a></React.Fragment>))}.</p>}
+            : <p>Locked for now. To open it, pass every concept in {unit.requires.filter((r) => !unitPassed(content, stats, r)).map((r, i) => (
+              <React.Fragment key={r}>{i > 0 && " and "}<a href={`#/unit/${r}`}>{content.unitById[r].title}</a></React.Fragment>))}, or test out.</p>}
           {!unitMastered(content, stats, unit.id) && (testable
             ? <button type="button" onClick={begin}>{resume ? "Continue the test-out" : "Test out of this unit"}</button>
             : <p className="hint">You can try the test-out again tomorrow.</p>)}
@@ -163,7 +163,7 @@ function Unit({ state, setState, unit }) {
             );
           })}
         </ul>
-        <p className="hint">Passed means 3 of your last 4 answers were right. Mastered means 85% right over 10 or more answers, on at least 3 days.</p>
+        <p className="hint">Passed means 3 of your last 4 answers were right. Mastered means 85% right over 10 or more answers, on at least 3 days. Passing every concept opens the units that build on this one.</p>
       </main>
     </>
   );

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CONFIG } from "../src/config.js";
 import { buildContent } from "../src/engine/content.js";
 import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, pickQuestion, readCard, startTest, targetLevel, testResult, validItem } from "../src/engine/practice.js";
-import { analyze, conceptOpen, emptyState, mergeStates, readState, unitOpen } from "../src/engine/progress.js";
+import { analyze, conceptOpen, emptyState, mergeStates, readState, unitMastered, unitOpen } from "../src/engine/progress.js";
 import { loadRaw } from "../scripts/load-content.mjs";
 
 const makeRng = () => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
@@ -60,11 +60,19 @@ describe("passing, mastery and locks", () => {
     expect(open(withLog(log("a", [T, T, T])), "b")).toBe(true);
     expect(open(withLog(log("a", [T, T, T, F, F, F])), "b")).toBe(true);
   });
-  it("opens a unit only when every concept it requires is mastered", () => {
+  it("opens a unit once every concept it requires has been passed, without mastery", () => {
     const open = (s) => unitOpen(content, analyze(content, s), "u3");
+    const both = [...log("a", [T, T, T]), ...log("b", [T, T, T])];
     expect(open(withLog(mastery("a")))).toBe(false);
-    expect(open(withLog([...mastery("a"), ...mastery("b")]))).toBe(true);
-    expect(open(withLog([...mastery("a"), ...mastery("b"), ...log("a", [F, F, F], day(9))]))).toBe(true);
+    expect(open(withLog([...log("a", [T, T, T]), ...log("b", [T, T])]))).toBe(false);
+    expect(open(withLog(both))).toBe(true);
+    expect(unitMastered(content, analyze(content, withLog(both)), "u1")).toBe(false);
+    expect(open(withLog([...both, ...log("a", [F, F, F], day(9))]))).toBe(true);
+  });
+  it("keeps a unit open once a card in it has been read, even if it now requires more", () => {
+    const stats = analyze(content, { ...emptyState(), cards: { z: 1 } });
+    expect(unitOpen(content, stats, "u3")).toBe(true);
+    expect(unitOpen(content, analyze(content, emptyState()), "u3")).toBe(false);
   });
 });
 
@@ -95,16 +103,19 @@ describe("endless practice", () => {
   });
   it("never runs out, and never shows a locked or unreviewed question", () => {
     const partial = buildContent({ tracks, units, terms: [], sources: {}, reviews: { ...reviews, "a-1": { status: "flagged" } } });
-    const { state, items } = play(partial, emptyState(), 300, day(1));
+    // b is never answered right, so its unit is never passed and u3 (concept z) must stay locked.
+    const { state, items } = play(partial, emptyState(), 300, day(1), { right: (i) => i.concept !== "b" });
     expect(state.log).toHaveLength(300);
     expect(items.some((i) => i.id === "a-1" || i.concept === "z")).toBe(false);
   });
   const solid = ["a", "b", "x"].flatMap((c) => log(c, [T, T, T], day(1)));
   it("keeps new material to 30% of recent answers while reviews are due", () => {
     // b and x are due; y is still being learned; `fresh` of today's 10 answers were new.
+    // u3 is left out, because its new card would be served ahead of y.
+    const two = buildContent({ tracks: [{ id: "t1", units: ["u1"] }, tracks[1]], units: units.slice(0, 2), terms: [], sources: {}, reviews });
     const next = (fresh) => {
       const today = [...log("y", Array(9).fill(F), day(2)).map((e, i) => ({ ...e, n: i < fresh })), ...log("a", [T], day(2, 13))];
-      return nextItem(content, withLog([...solid, ...today]), "all", day(2, 14), makeRng());
+      return nextItem(two, withLog([...solid, ...today]), "all", day(2, 14), makeRng());
     };
     expect(next(2)).toMatchObject({ concept: "y", n: true });
     expect(["b", "x"]).toContain(next(3).concept);

@@ -10,12 +10,24 @@
    betting and arbitrage (3 units), linear algebra (2 units)
 5. Intermediate and advanced units, in batches
 
+## Next, one at a time
+1. **Done:** units open on passing instead of mastery
+2. Statistics, beginner units: sampling, confidence intervals, tests and p-values, power, multiple testing
+3. Strategy validation: out-of-sample, walk-forward, purged cross-validation, embargo
+4. Vocab-only mode from `terms.json`, both directions, seen cards only, with its own repetition
+5. Strategy cases: a "case" type with 4 to 6 linked questions about one backtest; 5 cases
+6. Confidence: "Sure / Think so / Guessing" on about 1 in 4 questions, with accuracy per level
+7. Mistake patterns: misconception tags on wrong choices, most repeated ones, practice button
+8. Play cards: optional sliders on concept cards
+
 ## Decisions
 - No sessions: the app opens on a main menu, and practice runs until you stop.
 - A failed test-out can be retried the next day, because answers are shown as you go.
 - Opened units and concepts never lock again, even if accuracy slips.
-- Concepts inside a unit open after 3 of the last 4 answers are correct. Units will need
-  mastery: 85% over 10+ attempts on 3+ days. Testing out skips the 3 days.
+- A concept is passed after 3 of its last 4 answers are correct. That opens the next concepts in
+  its unit, and passing every concept in a unit (or testing out) opens the units that require it.
+- Mastery is a separate status that unlocks nothing: 85% over 10+ attempts on 3+ days.
+  Testing out skips the 3 days.
 - Number variants are generated ahead of time and checked in code, never at run time.
 - Difficulty follows the learner: a right answer moves a concept up a level, a miss moves it down.
   New units need hard questions for every concept.
@@ -35,6 +47,6 @@
 | 6. Options | Futures and payoffs; parity; Greeks; hedging | Returns, expected value |
 | 7. Volatility | Realized and implied; skew and term structure; GARCH | Greeks, autocorrelation |
 | 8. Stochastic calculus | Random walks; Brownian motion; Ito; Black-Scholes | Distributions, Greeks |
-| 12. Betting and arbitrage | Odds and edge; prediction markets; arbitrage | Open at start |
+| 12. Betting and arbitrage | Odds and edge; prediction markets; arbitrage | Expected value |
 | 13. Linear algebra | Vectors and matrices; covariance, eigenvectors and PCA | Open at start |
 | 11. Crypto | Cryptography basics; how DEXs work; perps and funding | Returns; perps need Futures |

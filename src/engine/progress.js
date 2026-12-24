@@ -59,9 +59,12 @@ export function analyze(content, state, cfg = CONFIG) {
   return map;
 }
 
-// Units and concepts never lock again once opened, even if accuracy slips.
+// Units open on passing; mastery is a separate, slower goal. Nothing locks again once
+// opened, even if accuracy slips or a unit's requirements change later.
+export const unitPassed = (content, stats, id) => content.unitById[id].concepts.every((c) => stats[c.id].everPassed);
 export const unitMastered = (content, stats, id) => content.unitById[id].concepts.every((c) => stats[c.id].everMastered);
-export const unitOpen = (content, stats, id) => content.unitById[id].requires.every((r) => unitMastered(content, stats, r));
+export const unitOpen = (content, stats, id) =>
+  content.unitById[id].requires.every((r) => unitPassed(content, stats, r)) || content.unitById[id].concepts.some((c) => stats[c.id].seen);
 export const conceptOpen = (content, stats, c) =>
   stats[c.id].seen || (unitOpen(content, stats, c.unit) && c.prerequisites.every((p) => stats[p].everPassed));
 
