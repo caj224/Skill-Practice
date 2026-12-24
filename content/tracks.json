@@ -1,4 +1,13 @@
 [
   {"id": "probability", "title": "Probability", "units": ["prob-1"]},
-  {"id": "strategy", "title": "Strategy evaluation", "units": ["strat-1"]}
+  {"id": "statistics", "title": "Statistics", "units": []},
+  {"id": "regression", "title": "Regression and time series", "units": []},
+  {"id": "simulation", "title": "Simulation and methods", "units": []},
+  {"id": "fixed-income", "title": "Fixed income", "units": []},
+  {"id": "options", "title": "Options and derivatives", "units": []},
+  {"id": "volatility", "title": "Volatility", "units": []},
+  {"id": "stochastic", "title": "Stochastic calculus", "units": []},
+  {"id": "trading", "title": "Trading intuition", "units": []},
+  {"id": "strategy", "title": "Strategy evaluation", "units": ["strat-1"]},
+  {"id": "crypto", "title": "Crypto", "units": []}
 ]

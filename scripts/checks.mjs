@@ -9,7 +9,7 @@ export function parseNumber(text) {
 }
 const isNumeric = (t) => /^[+−-]?\$?[\d.,]+(\/\d+)?%?$/.test(t);
 
-function evaluate(expr) {
+export function evaluate(expr) {
   if (!/^[\d\s.+\-*/()]*$/.test(expr.replace(/Math\.sqrt/g, ""))) throw new Error("unsafe expression");
   return Function(`return (${expr})`)();
 }
@@ -32,11 +32,11 @@ export function findCycle(concepts) {
   return null;
 }
 
-export function check({ tracks, units, terms, sources, reviews }) {
+export function check({ tracks, units, variants = [], terms, sources, reviews }) {
   const errors = [], warnings = [];
   const err = (id, msg) => errors.push(`${id}: ${msg}`);
   const concepts = units.flatMap((u) => u.concepts);
-  const questions = units.flatMap((u) => u.questions);
+  const questions = [...units.flatMap((u) => u.questions), ...variants];
   const byId = new Map(concepts.map((c) => [c.id, c]));
   const text = (v) => typeof v === "string" && v.trim().length > 0;
 
@@ -57,8 +57,17 @@ export function check({ tracks, units, terms, sources, reviews }) {
   const cycle = findCycle(concepts);
   if (cycle) { err(cycle[0], `prerequisite cycle ${cycle.join(" > ")}`); return { errors, warnings }; }
 
+  // Units reuse the same cycle check, treating "requires" as their prerequisites.
+  for (const u of units) for (const r of u.requires ?? []) if (!units.some((x) => x.id === r)) err(u.id, `requires unknown unit ${r}`);
+  const unitCycle = findCycle(units.map((u) => ({ id: u.id, prerequisites: u.requires ?? [] })));
+  if (unitCycle) { err(unitCycle[0], `unit cycle ${unitCycle.join(" > ")}`); return { errors, warnings }; }
+
+  // What has been taught by the time a concept is reached: itself, its prerequisites,
+  // and everything in the units its own unit requires.
+  const unitOf = new Map(units.flatMap((u) => u.concepts.map((c) => [c.id, u])));
   const known = (id, set = new Set()) => {
-    if (!set.has(id)) { set.add(id); for (const p of byId.get(id)?.prerequisites ?? []) known(p, set); }
+    if (!set.has(id)) { set.add(id); for (const p of byId.get(id)?.prerequisites ?? []) known(p, set);
+      for (const r of unitOf.get(id)?.requires ?? []) for (const c of units.find((u) => u.id === r).concepts) known(c.id, set); }
     return set;
   };
   const matchers = terms.map((t) => {

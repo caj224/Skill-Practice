@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { ROOT, hashOf, loadRaw } from "./load-content.mjs";
 
 const [status, ...rest] = process.argv.slice(2);
-const { units, reviews } = loadRaw();
-const questions = units.flatMap((u) => u.questions);
+const { units, variants, reviews } = loadRaw();
+const questions = [...units.flatMap((u) => u.questions), ...variants];
 const ids = status === "flagged" ? rest.slice(0, 1)
   : rest[0] === "all" ? questions.filter((q) => !reviews[q.id]).map((q) => q.id) : rest;
 if (!["verified", "flagged"].includes(status) || !ids.length || (status === "flagged" && !rest[1])) {

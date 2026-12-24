@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "variants": "node scripts/variants.mjs",
     "validate": "node scripts/validate.mjs",
     "test": "vitest run",
     "build": "npm run validate && vite build",

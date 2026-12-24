@@ -11,7 +11,8 @@ export function loadRaw() {
   const units = readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory())
     .flatMap((d) => readdirSync(join(ROOT, d.name)).filter((f) => f.endsWith(".json")).sort()
       .map((f) => json(`${d.name}/${f}`)));
-  return { tracks, units, terms: json("terms.json"), sources: json("sources.json"),
+  const optional = (p) => (existsSync(join(ROOT, p)) ? json(p) : []);
+  return { tracks, units, templates: optional("templates.json"), variants: optional("variants.json"), terms: json("terms.json"), sources: json("sources.json"),
     reviews: existsSync(join(ROOT, "reviews.json")) ? json("reviews.json") : {} };
 }
 
