@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, readCard, startTest, testResult, validItem } from "../engine/practice.js";
+import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, readCard, setEasy, startTest, testResult, validItem } from "../engine/practice.js";
 import { analyze, dayKey, mergeStates, readState, statusOf, unitMastered, unitOpen, unitPassed } from "../engine/progress.js";
 import { advanceCase, answerCase, caseOpen, caseOver, caseRun, startCase } from "../engine/cases.js";
 import { answerVocab, nextVocab, validVocab, vocabQuestion, vocabStats } from "../engine/vocab.js";
@@ -71,6 +71,10 @@ function Home({ state, setState }) {
         <p className="hint">
           {due ? `${count(due, "concept")} due for review, mixed with new ideas.` : "A mix of new ideas and review. Stop whenever you like."}
         </p>
+        <button type="button" className="mode" aria-pressed={state.easy} onClick={() => setState((s) => setEasy(s, !s.easy))}>
+          <span><b>Girlfriend mode</b><small>Easy questions that get harder very slowly</small></span>
+          <span>{state.easy ? "On" : "Off"}</span>
+        </button>
         <ul className="stats">
           <li><b>{answersToday(state.log)}</b>answered today</li>
           <li><b>{all.filter((r) => r.passed).length}/{all.length}</b>passed</li>
@@ -222,7 +226,7 @@ function Practice({ state, setState, scope }) {
   const back = scope === "all" ? {} : { back: `#/unit/${scope}`, label: "Back" };
   return (
     <>
-      <Top {...back} note={`${answersToday(state.log)} answered today`} />
+      <Top {...back} note={`${state.easy ? "Girlfriend mode · " : ""}${answersToday(state.log)} answered today`} />
       <main ref={top} tabIndex={-1} key={key}>
         {!ready ? null : !usable ? <p>Nothing to practice here yet. This unit is still locked.</p>
           : current.kind === "card" ? (

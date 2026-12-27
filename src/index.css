@@ -91,6 +91,8 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 
 /* Home and unit pages */
 a.button { text-decoration: none; }
+.mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; }
+.mode small { display: block; color: var(--muted); font-size: .9rem; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0 8px; padding: 0; list-style: none; text-align: center; }
 .stats b { display: block; font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .stats li { color: var(--muted); font-size: .9rem; }

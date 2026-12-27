@@ -1,14 +1,15 @@
 import { CONFIG } from "../config.js";
 
 // cards:     { conceptId: time its card was first read }
-// log:       [{ q, c, ok, a, t, n }]  n = served as new material
+// log:       [{ q, c, ok, a, t, n, easy }]  n = served as new material, easy = answered in girlfriend mode
+// easy:      girlfriend mode is on
 // testedOut: { unitId: time passed }, testTried: { unitId: time of the last failed try }
 // retries:   [{ c, at }]  bring concept c back once the log is `at` long
 // vocab:     the vocabulary log, kept apart (see vocab.js); vocabItem: the term on screen
 // cases:     { caseId: saved run } (see cases.js)
 // current:   the item on screen; test: a test-out in progress
 export const emptyState = () => ({
-  v: 2, cards: {}, log: [], reports: [], testedOut: {}, testTried: {}, retries: [], current: null, test: null, vocab: [], vocabItem: null, cases: {}, theme: "auto",
+  v: 2, cards: {}, log: [], reports: [], testedOut: {}, testTried: {}, retries: [], current: null, test: null, vocab: [], vocabItem: null, cases: {}, easy: false, theme: "auto",
 });
 
 export const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -117,6 +118,7 @@ export function readState(data) {
     retries: Array.isArray(data.retries) ? data.retries.filter((r) => r && typeof r.c === "string" && Number.isFinite(r.at)) : [],
     current: data.current && typeof data.current === "object" ? data.current : null,
     test: data.test && Array.isArray(data.test.items) ? data.test : null,
+    easy: data.easy === true,
     theme: ["light", "dark"].includes(data.theme) ? data.theme : "auto",
   };
 }

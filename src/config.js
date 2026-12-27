@@ -14,6 +14,10 @@ export const CONFIG = {
   mastery: { accuracy: 0.85, attempts: 10, days: 3 }, // a long-term goal; it unlocks nothing
   reviewDays: [1, 3, 7, 14, 30, 60], // each on-time correct review moves one step along
   missSteps: 2,                      // a miss moves this many steps back
+  easy: {
+    perLevel: 10, // girlfriend mode: net right answers on a concept before its questions get a level harder
+    minKinds: 3,  // ...but always rotate at least this many kinds, borrowing the next easiest if needed
+  },
   vocab: { minTerms: 4 },             // vocabulary opens once this many terms have been met
   testOut: { perConcept: 2, accuracy: 0.85, step: 1 }, // step: where its reviews start
 };

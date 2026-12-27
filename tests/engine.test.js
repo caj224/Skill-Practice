@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONFIG } from "../src/config.js";
 import { buildContent } from "../src/engine/content.js";
-import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, pickQuestion, readCard, startTest, targetLevel, testResult, validItem } from "../src/engine/practice.js";
+import { advanceTest, allowedMisses, answer, answerTest, canTest, nextItem, pickQuestion, readCard, setEasy, startTest, targetLevel, testResult, validItem } from "../src/engine/practice.js";
 import { analyze, conceptOpen, emptyState, mergeStates, readState, unitMastered, unitOpen } from "../src/engine/progress.js";
 import { loadRaw } from "../scripts/load-content.mjs";
 
@@ -245,5 +245,43 @@ describe("difficulty", () => {
     const ids = run(Array(40).fill(T)).map((q) => q.id);
     expect(new Set(ids.slice(0, 8)).size).toBe(8);
     ids.forEach((id, i) => i && expect(id).not.toBe(ids[i - 1]));
+  });
+});
+
+describe("girlfriend mode", () => {
+  const real = buildContent(loadRaw());
+  const easyRun = (c, id, n, ok = () => true, start = []) => {
+    const entries = [...start];
+    return Array.from({ length: n }, (_, i) => {
+      const q = pickQuestion(c, entries, id, true);
+      entries.push({ q: q.id, c: id, ok: ok(i), t: 1000 + i, easy: true });
+      return q;
+    });
+  };
+  it("takes ten right answers to go up a level, and a miss drops one", () => {
+    const right = (n) => Array.from({ length: n }, (_, i) => ({ q: "a-1", c: "a", ok: true, t: i, easy: true }));
+    expect([0, 9, 10, 19, 20].map((n) => targetLevel(right(n), "a", true))).toEqual([1, 1, 2, 2, 3]);
+    expect(targetLevel([...right(10), { q: "a-1", c: "a", ok: false, t: 99, easy: true }], "a", true)).toBe(1);
+  });
+  it("ignores normal answers when choosing a level, and the other way round", () => {
+    const normal = log("a", Array(12).fill(T));
+    expect(targetLevel(normal, "a", true)).toBe(1);
+    expect(targetLevel(normal.map((e) => ({ ...e, easy: true })), "a")).toBe(1);
+  });
+  it("starts with the easiest questions each real concept has, without back to back repeats", () => {
+    for (const { id } of real.concepts) {
+      const got = easyRun(real, id, 10);
+      got.forEach((q, i) => i && expect(q.id).not.toBe(got[i - 1].id));
+      const kinds = (d) => new Set(real.live[id].filter((q) => q.difficulty <= d).map((q) => q.family)).size;
+      const cap = [1, 2, 3].find((d) => kinds(d) >= CONFIG.easy.minKinds) ?? 3;
+      expect(Math.max(...got.map((q) => q.difficulty)), id).toBeLessThanOrEqual(cap);
+    }
+  });
+  it("shares progress, tags its answers and survives a reload", () => {
+    const s = play(content, { ...emptyState(), easy: true }, 12, day(1)).state;
+    expect(s.log.every((e) => e.easy)).toBe(true);
+    expect(analyze(content, setEasy(s, false))).toEqual(analyze(content, s));
+    expect(readState(JSON.parse(JSON.stringify(s))).easy).toBe(true);
+    expect(setEasy(s, false).current).toBe(null);
   });
 });

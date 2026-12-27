@@ -31,6 +31,9 @@
 - Number variants are generated ahead of time and checked in code, never at run time.
 - Difficulty follows the learner: a right answer moves a concept up a level, a miss moves it down.
   New units need hard questions for every concept.
+- Girlfriend mode (a switch on the home page) feeds the easiest questions and needs 10 net right answers
+  on a concept to go up a level. Progress is shared, but each mode tracks its own difficulty. Test-outs,
+  cases and vocabulary are unchanged.
 - Vocabulary has its own answer log and review schedule and never counts toward concepts. Terms marked
   `near` in `terms.json` mean almost the same, so they are never offered against each other.
 - Strategy cases are in `content/cases.json`. Their steps go through the same checks and review as other

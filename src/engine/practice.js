@@ -11,17 +11,31 @@ export function shuffle(list, rng = Math.random) {
 }
 
 // How hard the next question on a concept should be: up a step after a right
-// answer, down a step after a miss.
-export function targetLevel(log, conceptId) {
-  let level = 1;
-  for (const e of log) if (e.c === conceptId) level = Math.max(1, Math.min(3, level + (e.ok ? 1 : -1)));
-  return level;
+// answer, down a step after a miss. Girlfriend mode climbs far more slowly. Each mode
+// counts only its own answers, so switching never makes the other one jump.
+export function targetLevel(log, conceptId, easy = false, cfg = CONFIG) {
+  const per = easy ? cfg.easy.perLevel : 1;
+  let points = 0;
+  for (const e of log) if (e.c === conceptId && !!e.easy === easy) points = Math.max(0, Math.min(2 * per, points + (e.ok ? 1 : -per)));
+  return 1 + Math.floor(points / per);
+}
+
+// Girlfriend mode: nothing above the target level, unless that leaves too few kinds to rotate.
+function easiest(list, target, cfg) {
+  const kinds = new Set();
+  return [...list].sort((a, b) => a.difficulty - b.difficulty).filter((q) => {
+    if (q.difficulty > target && kinds.size >= cfg.easy.minKinds && !kinds.has(q.family)) return false;
+    kinds.add(q.family);
+    return true;
+  });
 }
 
 // Kinds of question never seen come first (number variants share a family), closest to
 // the target level. Once all are seen, the half seen most recently sits out.
-export function pickQuestion(content, log, conceptId) {
-  const all = content.live[conceptId] ?? [];
+export function pickQuestion(content, log, conceptId, easy = false, cfg = CONFIG) {
+  const target = targetLevel(log, conceptId, easy, cfg);
+  const live = content.live[conceptId] ?? [];
+  const all = easy ? easiest(live, target, cfg) : live;
   const byFamily = {}, byId = {};
   for (const e of log) {
     byId[e.q] = e.t;
@@ -32,7 +46,6 @@ export function pickQuestion(content, log, conceptId) {
   const families = [...new Set(all.map((q) => q.family))].sort((a, b) => at(byFamily, a) - at(byFamily, b));
   const unseen = families.filter((f) => !byFamily[f]);
   const allowed = new Set(unseen.length ? unseen : families.slice(0, Math.ceil(families.length / 2)));
-  const target = targetLevel(log, conceptId);
   const off = (q) => Math.abs(q.difficulty - target);
   return all.filter((q) => allowed.has(q.family)).sort((a, b) =>
     off(a) - off(b) || at(byFamily, a.family) - at(byFamily, b.family) || at(byId, a.id) - at(byId, b.id) || b.difficulty - a.difficulty)[0] ?? null;
@@ -60,7 +73,7 @@ export function nextItem(content, state, scope = "all", now = Date.now(), rng = 
     const other = list.filter((c) => c.id !== last);
     return (other.length ? other : list).reduce((a, b) => ((lastAt[b.id] ?? 0) < (lastAt[a.id] ?? 0) ? b : a));
   };
-  const ask = (c, extra) => ({ scope, ...present(pickQuestion(content, log, c.id), rng), ...extra });
+  const ask = (c, extra) => ({ scope, ...present(pickQuestion(content, log, c.id, state.easy, cfg), rng), ...extra });
 
   const retry = state.retries.find((r) => r.at <= log.length && seen.some((c) => c.id === r.c));
   if (retry) return ask(content.conceptById[retry.c], { retry: true });
@@ -96,7 +109,7 @@ export function answer(content, state, result, now = Date.now(), cfg = CONFIG) {
   const item = state.current;
   if (item?.kind !== "question" || item.answered) return state;
   const c = item.concept;
-  const entry = { q: item.id, c, ok: result.ok, a: result.a, t: now, ...(item.n && { n: true }) };
+  const entry = { q: item.id, c, ok: result.ok, a: result.a, t: now, ...(item.n && { n: true }), ...(state.easy && { easy: true }) };
   const log = [...state.log, entry];
   let retries = item.retry ? state.retries.filter((r) => r.c !== c) : state.retries;
   if (!result.ok) {
@@ -112,6 +125,9 @@ export function answer(content, state, result, now = Date.now(), cfg = CONFIG) {
   }
   return { ...state, log, retries, current: { ...item, answered: result } };
 }
+
+// Drop the question on screen so the next one already fits the mode.
+export const setEasy = (state, easy) => ({ ...state, easy, current: null });
 
 export const readCard = (state, now = Date.now()) =>
   ({ ...state, cards: { ...state.cards, [state.current.concept]: state.cards[state.current.concept] ?? now } });
