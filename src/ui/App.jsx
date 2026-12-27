@@ -72,7 +72,7 @@ function Home({ state, setState }) {
           {due ? `${count(due, "concept")} due for review, mixed with new ideas.` : "A mix of new ideas and review. Stop whenever you like."}
         </p>
         <button type="button" className="mode" aria-pressed={state.easy} onClick={() => setState((s) => setEasy(s, !s.easy))}>
-          <span><b>Girlfriend mode</b><small>Easy questions that get harder very slowly</small></span>
+          <b>Girlfriend mode</b>
           <span>{state.easy ? "On" : "Off"}</span>
         </button>
         <ul className="stats">
